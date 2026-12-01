@@ -1,0 +1,239 @@
+#include "building.h"
+#include "tools.h"
+#include <stddef.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "common.h"
+#include "defs.h"
+
+int building_load(struct Building *building, const char *path)
+{
+	FILE *fp;
+	struct Header header;
+	int err;
+
+	if (building == NULL || path == NULL)
+		return C_ERR_BAD_ARG;
+
+	// open file
+	fp = fopen(path, "rb");
+	if (fp == NULL)
+		return C_ERR_IO;
+
+	// header
+	err = load_header(fp, building, &header);
+	if (err != C_OK) {
+		fclose(fp);
+		return err;
+	}
+
+	// load rooms
+	err = load_rooms(fp, building);
+	if (err != C_OK) {
+		fclose(fp);
+		return err;
+	}
+
+	building->entry = &building->rooms[header.entry_room];
+	building->entry->van = &building->van;
+
+	// connect rooms
+	err = connect_rooms(building);
+	if (err != C_OK) {
+		fclose(fp);
+		return err;
+	}
+
+	// load hunters
+	err = hunters_load(building, "./data/society.crew");
+	if (err != C_OK) {
+		fclose(fp);
+		return err;
+	}
+
+	fclose(fp);
+	return C_OK;
+}
+
+int connect_rooms(struct Building *building)
+{
+	if (building == NULL)
+		return C_ERR_BAD_ARG;
+
+	for (int i = 0; i < building->room_count; i++) {
+		int k = 0;
+
+		for (int j = 0; j < building->room_count; j++) {
+			if (building->rooms[i].connections & (1u << j)) {
+				building->rooms[i].connections_arr[k++] =
+					&building->rooms[j];
+				building->rooms[i].connections_count++;
+			} else {
+				building->rooms[i].connections_arr[j] = NULL;
+			}
+		}
+	}
+
+	return C_OK;
+}
+
+int load_rooms(FILE *fp, struct Building *building)
+{
+	if (fp == NULL || building == NULL)
+		return C_ERR_BAD_ARG;
+
+	for (int i = 0; i < building->room_count; i++) {
+		if (fread(&building->rooms[i], ROOM_RECORD_SIZE, 1, fp) != 1)
+			return C_ERR_BAD_INPUT;
+
+		building->rooms[i].van = NULL;
+		building->rooms[i].index = i;
+		building->rooms[i].connections_count = 0;
+	}
+
+	return C_OK;
+}
+
+int load_header(FILE *fp, struct Building *building, struct Header *header)
+{
+	if (fp == NULL || building == NULL || header == NULL)
+		return C_ERR_BAD_ARG;
+
+	if (fread(header, sizeof(*header), 1, fp) != 1)
+		return C_ERR_BAD_INPUT;
+
+	if (memcmp(header->magic, MAGIC, sizeof(header->magic)) != 0)
+		return C_ERR_BAD_INPUT;
+
+	if (header->room_count <= 0 || header->room_count > BLDG_MAX_ROOMS)
+		return C_ERR_BAD_INPUT;
+
+	if (header->entry_room > BLDG_MAX_ROOMS)
+		return C_ERR_BAD_INPUT;
+
+	building->van.emf_devices = header->emf_devices;
+	building->van.fingerprint_devices = header->fingerprint_devices;
+	building->van.radio_devices = header->radio_devices;
+	building->van.temperature_devices = header->temperature_devices;
+	building->van.writing_devices = header->writing_devices;
+
+	building->room_count = header->room_count;
+
+	return C_OK;
+}
+
+void building_print(const struct Building *building)
+{
+	printf("Building: %d rooms, entry: %s\n", building->room_count,
+	       building->entry->name);
+
+	for (int i = 0; i < building->room_count; i++) {
+		printf("[%d] %s -> ", building->rooms[i].index,
+		       building->rooms[i].name);
+
+		// print connections
+		for (int j = 0; j < building->rooms[i].connections_count; j++) {
+			printf("%s",
+			       building->rooms[i].connections_arr[j]->name);
+
+			if (j + 1 < building->rooms[i].connections_count)
+				printf(", ");
+		}
+
+		printf("\n");
+	}
+}
+
+void building_cleanup(struct Building *building)
+{
+	if (building == NULL)
+		return;
+
+	for (int i = 0; i < building->hunters_count; i++)
+		free(building->hunters[i]);
+	free(building->hunters);
+}
+
+int hunters_load(struct Building *building, const char *path)
+{
+	FILE *fp;
+	int err;
+
+	if (building == NULL || path == NULL)
+		return C_ERR_BAD_ARG;
+
+	// open file
+	fp = fopen(path, "rb");
+	if (fp == NULL)
+		return C_ERR_IO;
+
+	// init hunters
+	building->hunters_count = 0;
+	building->hunters_capacity = HUNTER_INITIAL_CAPACITY;
+	building->hunters =
+		// allocates pointers !!!
+		malloc(building->hunters_capacity * sizeof(*building->hunters));
+
+	if (building->hunters == NULL)
+		return C_ERR_ALLOC;
+
+	// read file
+	int i = 0;
+	while (1) {
+		// resize array if necessary
+		if (i == building->hunters_capacity)
+			if ((err = resize_hunters(building)) != C_OK)
+				break;
+
+		// allocate hunter
+		building->hunters[i] = malloc(sizeof(struct Hunter));
+		if (building->hunters[i] == NULL) {
+			fclose(fp);
+			return C_ERR_ALLOC;
+		}
+
+		// read hunter name
+		err = fread(building->hunters[i]->name, 1, HUNTER_RECORD_SIZE,
+			    fp);
+		if (err < HUNTER_RECORD_SIZE)
+			break;
+
+		printf("%s\n", building->hunters[i]->name);
+
+		i++;
+		building->hunters_count += 1;
+	}
+
+	if (err != 0) {
+		fclose(fp);
+		return C_ERR_BAD_INPUT;
+	}
+
+	fclose(fp);
+	return C_OK;
+}
+
+int resize_hunters(struct Building *building)
+{
+	if (building == NULL)
+		return C_ERR_BAD_ARG;
+
+	int new_capacity = building->hunters_capacity * 2;
+
+	struct Hunter **new_hunters =
+		malloc(new_capacity * sizeof(*new_hunters));
+	if (new_hunters == NULL)
+		return C_ERR_ALLOC;
+
+	memcpy(new_hunters, building->hunters,
+	       building->hunters_count * sizeof(*new_hunters));
+
+	free(building->hunters);
+
+	building->hunters = new_hunters;
+	building->hunters_capacity = new_capacity;
+
+	return C_OK;
+}
