@@ -46,13 +46,6 @@ int building_load(struct Building *building, const char *path)
 		return err;
 	}
 
-	// load hunters
-	err = hunters_load(building, "./data/society.crew");
-	if (err != C_OK) {
-		fclose(fp);
-		return err;
-	}
-
 	fclose(fp);
 	return C_OK;
 }
