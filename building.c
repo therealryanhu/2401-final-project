@@ -1,14 +1,12 @@
-#include "building.h"
-#include "tools.h"
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-#include "common.h"
 #include "defs.h"
+#include "common.h"
 
-int building_load(struct Building *building, const char *path)
+int building_load(Building *building, const char *path)
 {
 	FILE *fp;
 	struct Header header;
@@ -50,7 +48,7 @@ int building_load(struct Building *building, const char *path)
 	return C_OK;
 }
 
-int connect_rooms(struct Building *building)
+int connect_rooms(Building *building)
 {
 	if (building == NULL)
 		return C_ERR_BAD_ARG;
@@ -72,7 +70,7 @@ int connect_rooms(struct Building *building)
 	return C_OK;
 }
 
-int load_rooms(FILE *fp, struct Building *building)
+int load_rooms(FILE *fp, Building *building)
 {
 	if (fp == NULL || building == NULL)
 		return C_ERR_BAD_ARG;
@@ -89,7 +87,7 @@ int load_rooms(FILE *fp, struct Building *building)
 	return C_OK;
 }
 
-int load_header(FILE *fp, struct Building *building, struct Header *header)
+int load_header(FILE *fp, Building *building, struct Header *header)
 {
 	if (fp == NULL || building == NULL || header == NULL)
 		return C_ERR_BAD_ARG;
@@ -117,7 +115,7 @@ int load_header(FILE *fp, struct Building *building, struct Header *header)
 	return C_OK;
 }
 
-void building_print(const struct Building *building)
+void building_print(const Building *building)
 {
 	printf("Building: %d rooms, entry: %s\n", building->room_count,
 	       building->entry->name);
@@ -139,7 +137,7 @@ void building_print(const struct Building *building)
 	}
 }
 
-void building_cleanup(struct Building *building)
+void building_cleanup(Building *building)
 {
 	if (building == NULL)
 		return;
@@ -149,7 +147,7 @@ void building_cleanup(struct Building *building)
 	free(building->hunters);
 }
 
-int hunters_load(struct Building *building, const char *path)
+int hunters_load(Building *building, const char *path)
 {
 	FILE *fp;
 	int err;
@@ -166,7 +164,7 @@ int hunters_load(struct Building *building, const char *path)
 	building->hunters_count = 0;
 	building->hunters_capacity = HUNTER_INITIAL_CAPACITY;
 	building->hunters =
-		// allocates pointers !!!
+		// allocates pointers only !!!
 		malloc(building->hunters_capacity * sizeof(*building->hunters));
 
 	if (building->hunters == NULL)
@@ -180,20 +178,10 @@ int hunters_load(struct Building *building, const char *path)
 			if ((err = resize_hunters(building)) != C_OK)
 				break;
 
-		// allocate hunter
-		building->hunters[i] = malloc(sizeof(struct Hunter));
-		if (building->hunters[i] == NULL) {
-			fclose(fp);
-			return C_ERR_ALLOC;
-		}
-
-		// read hunter name
-		err = fread(building->hunters[i]->name, 1, HUNTER_RECORD_SIZE,
-			    fp);
-		if (err < HUNTER_RECORD_SIZE)
+		// create new hunter
+		err = new_hunter(fp, building->hunters[i]);
+		if (err != C_OK)
 			break;
-
-		printf("%s\n", building->hunters[i]->name);
 
 		i++;
 		building->hunters_count += 1;
@@ -208,15 +196,32 @@ int hunters_load(struct Building *building, const char *path)
 	return C_OK;
 }
 
-int resize_hunters(struct Building *building)
+int new_hunter(FILE *fp, Hunter *new_hunter)
+{
+	new_hunter = malloc(sizeof(Hunter));
+	if (new_hunter == NULL)
+		return C_ERR_ALLOC;
+
+	// read hunter name
+	int read = fread(new_hunter, 1, HUNTER_RECORD_SIZE, fp);
+	if (read < HUNTER_RECORD_SIZE)
+		return C_ERR_BAD_INPUT;
+
+	// init other things
+	new_hunter->fear = 0;
+	new_hunter->device = 0;
+
+	return C_OK;
+}
+
+int resize_hunters(Building *building)
 {
 	if (building == NULL)
 		return C_ERR_BAD_ARG;
 
 	int new_capacity = building->hunters_capacity * 2;
 
-	struct Hunter **new_hunters =
-		malloc(new_capacity * sizeof(*new_hunters));
+	Hunter **new_hunters = malloc(new_capacity * sizeof(*new_hunters));
 	if (new_hunters == NULL)
 		return C_ERR_ALLOC;
 

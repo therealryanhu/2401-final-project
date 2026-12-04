@@ -1,4 +1,3 @@
-#include "building.h"
 #include <stdio.h>
 
 #include "defs.h"
@@ -17,6 +16,8 @@ int main(int argc, char *argv[])
 	/* place ghost here */
 
 	// TODO: run the drill: sequential, or threaded with --threaded.
+	if (config.threaded)
+		return 1;
 
 	// TODO: print the results.
 	building_print(building);

@@ -4,10 +4,97 @@
 #include "common.h"
 #include "tools.h"
 
-/*
-    Your definitions, structures and function declarations go in this file.
-*/
+/* --- DEFS --- */
 
-#include "building.h"
+#define MAGIC "BLDG"
+#define ROOM_RECORD_SIZE 28
+#define ROOM_NAME_MAX 24
+#define HUNTER_RECORD_SIZE 24
+#define HUNTER_INITIAL_CAPACITY 5
+
+/* --- STRUCTS AND ENUMS --- */
+
+struct Header {
+	char magic[4];
+	uint8_t version;
+	uint8_t entry_room;
+	uint16_t room_count;
+	uint8_t emf_devices;
+	uint8_t radio_devices;
+	uint8_t temperature_devices;
+	uint8_t fingerprint_devices;
+	uint8_t writing_devices;
+	uint8_t reserved[3];
+};
+
+typedef struct Van {
+	int emf_devices;
+	int radio_devices;
+	int temperature_devices;
+	int fingerprint_devices;
+	int writing_devices;
+	// case board goes here
+} Van;
+
+typedef struct Room {
+	char name[ROOM_NAME_MAX];
+	uint32_t connections;
+	int connections_count;
+	int index;
+	Van *van;
+	struct Room *connections_arr[BLDG_MAX_ROOMS];
+} Room;
+
+typedef enum Device {
+	DEV_NONE = -1,
+	DEV_EMF = 0,
+	DEV_RADIO = 1,
+	DEV_TEMP = 2,
+	DEV_PRINT = 3,
+	DEV_WRITING = 4,
+	NUM_DEVICES = 5
+} Device;
+
+typedef struct Hunter {
+	char name[HUNTER_RECORD_SIZE];
+	int fear;
+	int device;
+	Room *location;
+} Hunter;
+
+typedef struct Building {
+	Room rooms[BLDG_MAX_ROOMS];
+	Room *entry;
+	int room_count;
+	Hunter **hunters;
+	int hunters_count;
+	int hunters_capacity;
+	Van van;
+} Building;
+
+/* --- FUNCTIONS --- */
+
+// building.c
+int building_load(Building *building, const char *path);
+void building_print(const Building *building);
+void building_cleanup(Building *building);
+int load_header(FILE *fp, Building *building, struct Header *header);
+int load_rooms(FILE *fp, Building *building);
+int connect_rooms(Building *building);
+int hunters_load(Building *building, const char *path);
+int resize_hunters(Building *building);
+int new_hunter(FILE *fp, Hunter *new_hunter);
+
+// room.c
+int room_enter(struct Recorder *rec, enum EntityKind kind, int entity);
+int room_leave();
+int room_haunt();
+int room_search();
+
+// hunter.c
+int hunter_turn(Building *building, Hunter *hunter, int fear_max);
+int van_report();
+int van_return();
+int van_take();
 
 #endif
