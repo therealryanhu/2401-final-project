@@ -73,6 +73,7 @@ typedef struct Hunter {
 	int device;
 	Room *location;
 	Trail *trail;
+	struct Recorder rec;
 } Hunter;
 
 typedef struct Building {
@@ -96,13 +97,10 @@ int load_rooms(FILE *fp, Building *building);
 int connect_rooms(Building *building);
 int hunters_load(Building *building, const char *path);
 int resize_hunters(Building *building);
-int new_hunter(Hunter *new_hunter, FILE *fp, int id);
+int new_hunter(Hunter *new_hunter, FILE *fp);
 
 // hunter.c
 int hunter_turn(Building *building, Hunter *hunter, int fear_max);
-int van_report();
-int van_return();
-int van_take();
 int trail_add(Trail *t, Room *r);
 int trail_remove(Trail *t);
 

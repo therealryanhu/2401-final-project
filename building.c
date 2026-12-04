@@ -145,8 +145,22 @@ void building_cleanup(Building *building)
 	if (building == NULL)
 		return;
 
-	for (int i = 0; i < building->hunters_count; i++)
-		free(building->hunters[i]);
+	for (int i = 0; i < building->hunters_count; i++) {
+		Hunter *hunter = building->hunters[i];
+
+		if (hunter == NULL)
+			continue;
+
+		TrailNode *temp = hunter->trail->head;
+
+		while (temp != NULL) {
+			TrailNode *next = temp->next;
+			free(temp);
+			temp = next;
+		}
+
+		free(hunter);
+	}
 	free(building->hunters);
 }
 
@@ -182,7 +196,7 @@ int hunters_load(Building *building, const char *path)
 				break;
 
 		// create new hunter
-		err = new_hunter(building->hunters[i], fp, i);
+		err = new_hunter(building->hunters[i], fp);
 		if (err != C_OK)
 			break;
 
@@ -199,7 +213,7 @@ int hunters_load(Building *building, const char *path)
 	return C_OK;
 }
 
-int new_hunter(Hunter *new_hunter, FILE *fp, int id)
+int new_hunter(Hunter *new_hunter, FILE *fp)
 {
 	new_hunter = malloc(sizeof(Hunter));
 	if (new_hunter == NULL)
@@ -209,11 +223,6 @@ int new_hunter(Hunter *new_hunter, FILE *fp, int id)
 	int read = fread(new_hunter, 1, HUNTER_RECORD_SIZE, fp);
 	if (read < HUNTER_RECORD_SIZE)
 		return C_ERR_BAD_INPUT;
-
-	// init other things
-	new_hunter->fear = 0;
-	new_hunter->device = 0;
-	new_hunter->id = id;
 
 	return C_OK;
 }
