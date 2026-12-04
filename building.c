@@ -117,6 +117,9 @@ int load_header(FILE *fp, Building *building, struct Header *header)
 
 void building_print(const Building *building)
 {
+	if (building == NULL)
+		return;
+
 	printf("Building: %d rooms, entry: %s\n", building->room_count,
 	       building->entry->name);
 
@@ -160,7 +163,7 @@ int hunters_load(Building *building, const char *path)
 	if (fp == NULL)
 		return C_ERR_IO;
 
-	// init hunters
+	// init hunters (excluding fear max)
 	building->hunters_count = 0;
 	building->hunters_capacity = HUNTER_INITIAL_CAPACITY;
 	building->hunters =
@@ -179,7 +182,7 @@ int hunters_load(Building *building, const char *path)
 				break;
 
 		// create new hunter
-		err = new_hunter(fp, building->hunters[i]);
+		err = new_hunter(building->hunters[i], fp, i);
 		if (err != C_OK)
 			break;
 
@@ -196,7 +199,7 @@ int hunters_load(Building *building, const char *path)
 	return C_OK;
 }
 
-int new_hunter(FILE *fp, Hunter *new_hunter)
+int new_hunter(Hunter *new_hunter, FILE *fp, int id)
 {
 	new_hunter = malloc(sizeof(Hunter));
 	if (new_hunter == NULL)
@@ -210,6 +213,7 @@ int new_hunter(FILE *fp, Hunter *new_hunter)
 	// init other things
 	new_hunter->fear = 0;
 	new_hunter->device = 0;
+	new_hunter->id = id;
 
 	return C_OK;
 }

@@ -55,11 +55,24 @@ typedef enum Device {
 	NUM_DEVICES = 5
 } Device;
 
+typedef struct TrailNode {
+	Room *room;
+	struct TrailNode *next;
+} TrailNode;
+
+typedef struct Trail {
+	TrailNode *head;
+	int count;
+} Trail;
+
 typedef struct Hunter {
 	char name[HUNTER_RECORD_SIZE];
+	int id;
 	int fear;
+	int fear_limit;
 	int device;
 	Room *location;
+	Trail *trail;
 } Hunter;
 
 typedef struct Building {
@@ -83,18 +96,14 @@ int load_rooms(FILE *fp, Building *building);
 int connect_rooms(Building *building);
 int hunters_load(Building *building, const char *path);
 int resize_hunters(Building *building);
-int new_hunter(FILE *fp, Hunter *new_hunter);
-
-// room.c
-int room_enter(struct Recorder *rec, enum EntityKind kind, int entity);
-int room_leave();
-int room_haunt();
-int room_search();
+int new_hunter(Hunter *new_hunter, FILE *fp, int id);
 
 // hunter.c
 int hunter_turn(Building *building, Hunter *hunter, int fear_max);
 int van_report();
 int van_return();
 int van_take();
+int trail_add(Trail *t, Room *r);
+int trail_remove(Trail *t);
 
 #endif
