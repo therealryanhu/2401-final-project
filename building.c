@@ -40,10 +40,6 @@ int building_load(Building *building, const char *path)
 	building->entry = &building->rooms[header.entry_room];
 	building->entry->van = &building->van;
 
-	building -> rooms[i].has_ghost = 0;
-	building -> rooms[i].hunter_count = 0;
-	building -> rooms[i].evidence = 0
-
 	// connect rooms
 	err = connect_rooms(building);
 	if (err != C_OK) {
@@ -89,6 +85,9 @@ int load_rooms(FILE *fp, Building *building)
 		building->rooms[i].van = NULL;
 		building->rooms[i].index = i;
 		building->rooms[i].connections_count = 0;
+		building->rooms[i].has_ghost = false;
+		building->rooms[i].hunter_count = 0;
+		building->rooms[i].evidence = EV_NONE;
 	}
 
 	return C_OK;
@@ -172,7 +171,6 @@ void building_cleanup(Building *building)
 
 	building->hunters = NULL;
 	building->hunters_count = 0;
-	building->hunters_capacity = 0;
 }
 
 int hunters_load(Building *building, const char *path)
@@ -227,13 +225,13 @@ int hunters_load(Building *building, const char *path)
 		}
 
 		// initialize hunter
-		new_hunter->id = 0;
+		new_hunter->id = i;
 		new_hunter->fear = 0;
 		new_hunter->device = DEV_NONE;
-		new_hunter->remaining_turns = 0; //placeholder for now (replace if needed)
+		new_hunter->remaining_turns = TURN_COUNT_MAX;
 		new_hunter->location = building->entry;
 		new_hunter->heading_back = false;
-
+		new_hunter->evidence = EV_NONE;
 
 		trail_init(&new_hunter->trail);
 		recorder_open(&new_hunter->rec, ENTITY_HUNTER, new_hunter->id);

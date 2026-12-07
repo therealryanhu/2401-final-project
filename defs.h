@@ -48,9 +48,9 @@ typedef struct Room {
 	uint32_t connections;
 	int connections_count;
 	int index;
-	int has_ghost;
+	bool has_ghost;
 	int hunter_count;
-	uint32_t evidence;
+	EvidenceByte evidence;
 	Van *van;
 	struct Room *connections_arr[BLDG_MAX_ROOMS];
 } Room;
@@ -122,11 +122,14 @@ int trail_init(Trail **t);
 void trail_cleanup(Trail *t);
 
 //room.c
-int room_enter(Room *room, struct Recorder *rec, int is_ghost, int is_returning);
+int room_enter(Room *room, struct Recorder *rec, int is_ghost,
+	       int is_returning);
 int room_leave(Room *room, struct Recorder *rec, int is_ghost);
-int room_exit(Room *room, struct Recorder *rec, int is_ghost, int reason_for_leaving);
+int room_exit(Room *room, struct Recorder *rec, int is_ghost,
+	      int reason_for_leaving);
 int room_haunt(Room *room, struct Recorder *rec, uint32_t evidence_bit);
-int room_search(Room *room, struct Recorder *rec, enum Device device, uint32_t *found_bit);
+int room_search(Room *room, struct Recorder *rec, enum Device device,
+		uint32_t *found_bit);
 
 //ghost.c
 int ghost_place(Ghost *ghost, Building *building);
@@ -135,4 +138,3 @@ int ghost_move(Ghost *ghost);
 int ghost_turn(Ghost *ghost);
 
 #endif
-
