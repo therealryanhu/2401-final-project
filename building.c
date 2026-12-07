@@ -104,6 +104,10 @@ int load_header(FILE *fp, Building *building, struct Header *header)
 	if (header->entry_room > BLDG_MAX_ROOMS)
 		return C_ERR_BAD_INPUT;
 
+	for (int i = 0; i < 3; i++)
+		if (header->reserved[i] != 0)
+			return C_ERR_BAD_INPUT;
+
 	building->van.emf_devices = header->emf_devices;
 	building->van.fingerprint_devices = header->fingerprint_devices;
 	building->van.radio_devices = header->radio_devices;
