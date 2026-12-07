@@ -92,7 +92,6 @@ typedef struct Ghost {
 	enum GhostType type;
 	Room *location;
 	int turns_left;
-	int turn_budget;
 	struct Recorder rec;
 } Ghost;
 
@@ -130,7 +129,10 @@ int room_haunt(Room *room, struct Recorder *rec, uint32_t evidence_bit);
 int room_search(Room *room, struct Recorder *rec, enum Device device, uint32_t *found_bit);
 
 //ghost.c
-
+int ghost_place(Ghost *ghost, Building *building);
+int ghost_haunt(Ghost *ghost);
+int ghost_move(Ghost *ghost);
+int ghost_turn(Ghost *ghost);
 
 #endif
 
