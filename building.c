@@ -40,6 +40,10 @@ int building_load(Building *building, const char *path)
 	building->entry = &building->rooms[header.entry_room];
 	building->entry->van = &building->van;
 
+	building -> rooms[i].has_ghost = 0;
+	building -> rooms[i].hunter_count = 0;
+	building -> rooms[i].evidence = 0
+
 	// connect rooms
 	err = connect_rooms(building);
 	if (err != C_OK) {
