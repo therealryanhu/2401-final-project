@@ -1,6 +1,7 @@
 #include "common.h"
 #include "defs.h"
 #include "tools.h"
+#include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
 
@@ -19,93 +20,90 @@ REC_EXIT       Both         As it’s removed from its room for the     The hunt
                             last time, instead of REC_LEAVE         
 */
 
-int room_enter(Room *room, struct Recorder *rec, int is_ghost, int is_returning) {
-    
-    if (room == NULL || rec == NULL) {
-        return C_ERR_BAD_ARG;
-    }
-    
-    if (is_ghost) {
-        room -> has_ghost = 1;
-    }
-    else {
-        room -> hunter_count++;
-    }
+int room_enter(Room *room, struct Recorder *rec, int is_ghost, int is_returning)
+{
+	if (room == NULL || rec == NULL) {
+		return C_ERR_BAD_ARG;
+	}
 
-    record_event(rec, REC_ENTER, room -> index, is_returning ? 1 : 0);
-    
-    return C_OK;
-}//end of room_enter method
+	if (is_ghost) {
+		room->has_ghost = true;
+	} else {
+		room->hunter_count++;
+	}
 
+	record_event(rec, REC_ENTER, room->index, is_returning ? 1 : 0);
 
-int room_leave(Room *room, struct Recorder *rec, int is_ghost) {
-    
-    if (room == NULL || rec == NULL) {
-        return C_ERR_BAD_ARG;
-    }
+	return C_OK;
+} //end of room_enter method
 
-    if (is_ghost) {
-        room -> has_ghost = 0;
-    }
-    else if (room -> hunter_count > 0) {
-        room -> hunter_count--;
-    }
-    
-    record_event(rec, REC_LEAVE, room -> index, 0);
-    
-    return C_OK;
-}//end of room_leave method
+int room_leave(Room *room, struct Recorder *rec, int is_ghost)
+{
+	if (room == NULL || rec == NULL) {
+		return C_ERR_BAD_ARG;
+	}
 
-int room_haunt(Room *room, struct Recorder *rec, uint32_t evidence_bit) {
-    
-    if (room == NULL || rec == NULL) {
-        return C_ERR_BAD_ARG;
-    }
+	if (is_ghost) {
+		room->has_ghost = false;
+	} else if (room->hunter_count > 0) {
+		room->hunter_count--;
+	}
 
-    room -> evidence |= evidence_bit;
-    
-    record_event(rec, REC_HAUNT, room -> index, evidence_bit);
+	record_event(rec, REC_LEAVE, room->index, 0);
 
-    return C_OK;
-}//end of room_haunt method
+	return C_OK;
+} //end of room_leave method
 
-int room_search(Room *room, struct Recorder *rec, enum Device device, uint32_t *found_bit) {
-    
-    if (room == NULL || rec == NULL || found_bit == NULL) {
-        return C_ERR_BAD_ARG;
-    }
+int room_haunt(Room *room, struct Recorder *rec, uint32_t evidence_bit)
+{
+	if (room == NULL || rec == NULL) {
+		return C_ERR_BAD_ARG;
+	}
 
-    *found_bit = 0;
+	room->evidence |= evidence_bit;
 
-    uint32_t bit = (uint32_t)evidence_from_index((int)device);
-    if (bit == EV_NONE) {
-        return C_ERR_BAD_ARG;
-    }
+	record_event(rec, REC_HAUNT, room->index, evidence_bit);
 
-    record_event(rec, REC_READ, room -> index, device);
+	return C_OK;
+} //end of room_haunt method
 
-    if (room -> evidence & bit) {
-        *found_bit = bit;
-        record_event(rec, REC_FOUND, room -> index, bit);
-    }
-    
-    return C_OK;
-}//end of room_search method
+int room_search(Room *room, struct Recorder *rec, enum Device device,
+		uint32_t *found_bit)
+{
+	if (room == NULL || rec == NULL || found_bit == NULL) {
+		return C_ERR_BAD_ARG;
+	}
 
-int room_exit(Room *room, struct Recorder *rec, int is_ghost, int reason_for_leaving) {
-    
-    if (room == NULL || rec == NULL) {
-        return C_ERR_BAD_ARG;
-    }
-    
-    if (is_ghost) {
-        room -> has_ghost = 0;
-    }
-    else if (room -> hunter_count > 0) {
-        room -> hunter_count--;
-    }
-    record_event(rec, REC_EXIT, room -> index, reason_for_leaving);
+	*found_bit = 0;
 
-    return C_OK;
-}//end of room_exit method
+	uint32_t bit = (uint32_t)evidence_from_index((int)device);
+	if (bit == EV_NONE) {
+		return C_ERR_BAD_ARG;
+	}
 
+	record_event(rec, REC_READ, room->index, device);
+
+	if (room->evidence & bit) {
+		*found_bit = bit;
+		record_event(rec, REC_FOUND, room->index, bit);
+	}
+
+	return C_OK;
+} //end of room_search method
+
+int room_exit(Room *room, struct Recorder *rec, int is_ghost,
+	      int reason_for_leaving)
+{
+	if (room == NULL || rec == NULL) {
+		return C_ERR_BAD_ARG;
+	}
+
+	if (is_ghost) {
+		room->has_ghost = false;
+	} else if (room->hunter_count > 0) {
+		room->hunter_count--;
+	}
+	record_event(rec, REC_EXIT, room->index, reason_for_leaving);
+
+	return C_OK;
+} //end of room_exit method
