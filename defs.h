@@ -27,13 +27,19 @@ struct Header {
 	uint8_t reserved[3];
 };
 
+enum Device {
+	DEV_NONE = -1,
+	DEV_EMF = 0,
+	DEV_RADIO = 1,
+	DEV_TEMP = 2,
+	DEV_PRINT = 3,
+	DEV_WRITING = 4,
+	NUM_DEVICES = 5
+};
+
 typedef struct Van {
-	int emf_devices;
-	int radio_devices;
-	int temperature_devices;
-	int fingerprint_devices;
-	int writing_devices;
-	// case board goes here
+	int devices[NUM_DEVICES];
+	EvidenceByte case_board;
 } Van;
 
 typedef struct Room {
@@ -47,16 +53,6 @@ typedef struct Room {
 	Van *van;
 	struct Room *connections_arr[BLDG_MAX_ROOMS];
 } Room;
-
-typedef enum Device {
-	DEV_NONE = -1,
-	DEV_EMF = 0,
-	DEV_RADIO = 1,
-	DEV_TEMP = 2,
-	DEV_PRINT = 3,
-	DEV_WRITING = 4,
-	NUM_DEVICES = 5
-} Device;
 
 typedef struct TrailNode {
 	Room *room;
@@ -72,12 +68,15 @@ typedef struct Hunter {
 	char name[HUNTER_RECORD_SIZE];
 	int id;
 	int fear;
-	int fear_limit;
 	int device;
 	int no_of_turns_left = 0;
 	Room *location;
+	Room *room;
 	Trail *trail;
 	struct Recorder rec;
+	bool heading_back;
+	int remaining_turns;
+	EvidenceByte evidence;
 } Hunter;
 
 typedef struct Building {
@@ -108,12 +107,20 @@ int load_rooms(FILE *fp, Building *building);
 int connect_rooms(Building *building);
 int hunters_load(Building *building, const char *path);
 int resize_hunters(Building *building);
-int new_hunter(Hunter *new_hunter, FILE *fp);
+int new_hunter(Hunter **new_hunter, FILE *fp, int id);
 
 // hunter.c
 int hunter_turn(Building *building, Hunter *hunter, int fear_max);
+int van_report(Van *van, Hunter *hunter);
+int van_return(Van *van, Hunter *hunter);
+enum Device van_take(Van *van, Hunter *hunter);
+
+// trail.c
 int trail_add(Trail *t, Room *r);
-int trail_remove(Trail *t);
+Room *trail_pop(Trail *t);
+int trail_clear(Trail *t);
+int trail_init(Trail **t);
+void trail_cleanup(Trail *t);
 
 //room.c
 int room_enter(Room *room, struct Recorder *rec, int is_ghost, int is_returning);

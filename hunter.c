@@ -2,9 +2,8 @@
 #include "defs.h"
 #include "tools.h"
 #include <stdint.h>
-#include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 /*
 Event           Record it                                 arg
@@ -22,49 +21,63 @@ REC_EXIT        As it’s removed from its room for the     The hunter’s exit 
 
 int hunter_turn(Building *building, Hunter *hunter, int fear_max)
 {
+	if (building == NULL || hunter == NULL)
+		return C_ERR_BAD_ARG;
+
 	int err;
 
-	// start recording
-	struct Recorder *rec;
-	recorder_open(rec, ENTITY_HUNTER, hunter->id);
+	// Fear: rises if the ghost is here
+	// if (hunter->room == building->ghost.room)
+	// 	hunter->fear++;
 
-	record_event(rec, REC_INIT, hunter->location->index, 0);
+	// Leave? Dawn, or too afraid?
+	if (hunter->fear >= fear_max || hunter->remaining_turns == 0)
+		return C_ERR_NOT_IMPLEMENTED; // room_leave();
+
+	// At the van? With no device, or heading back?
+
+	hunter->remaining_turns--;
+	return C_OK;
+}
+
+int van_report(Van *van, Hunter *hunter)
+{
+	if (van == NULL || hunter == NULL)
+		return C_ERR_BAD_ARG;
+
+	van->case_board |= hunter->evidence;
+	hunter->evidence = EV_NONE;
 
 	return C_OK;
 }
 
-int trail_add(Trail *t, Room *r)
+int van_return(Van *van, Hunter *hunter)
 {
-	if (t == NULL || r == NULL)
+	if (van == NULL || hunter == NULL)
 		return C_ERR_BAD_ARG;
 
-	TrailNode *new = malloc(sizeof(TrailNode));
-	if (new == NULL)
-		return C_ERR_ALLOC;
+	if (hunter->device < 0 || hunter->device > NUM_DEVICES - 1)
+		return C_ERR_OUT_OF_RANGE;
 
-	new->room = r;
-	new->next = t->head;
-
-	t->head = new;
-	t->count++;
+	van->devices[hunter->device]++;
+	hunter->device = DEV_NONE;
 
 	return C_OK;
 }
 
-int trail_remove(Trail *t)
+int van_take(Van *van, Hunter *hunter)
 {
-	if (t == NULL)
+	if (van == NULL || hunter == NULL)
 		return C_ERR_BAD_ARG;
 
-	if (t->head == NULL)
-		return C_ERR_EMPTY;
+	for (int i = 0; i < NUM_DEVICES; i++) {
+		if (van->devices[i] > 0) {
+			hunter->device = i;
+			van->devices[i]--;
 
-	TrailNode *temp = t->head;
-	t->head = temp->next;
+			return C_OK;
+		}
+	}
 
-	free(temp);
-
-	t->count--;
-
-	return C_OK;
+	return C_ERR_NOT_FOUND;
 }
