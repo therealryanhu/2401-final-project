@@ -11,6 +11,7 @@
 #define ROOM_NAME_MAX 24
 #define HUNTER_RECORD_SIZE 24
 #define HUNTER_INITIAL_CAPACITY 5
+#define TURN_COUNT_MAX 50
 
 /* --- STRUCTS AND ENUMS --- */
 
@@ -91,6 +92,7 @@ typedef struct Ghost {
 	enum GhostType type;
 	Room *location;
 	int turns_left;
+	int turn_budget;
 	struct Recorder rec;
 } Ghost;
 

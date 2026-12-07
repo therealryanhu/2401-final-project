@@ -14,7 +14,7 @@ int ghost_place(Ghost *ghost, Building *building) {
         return C_ERR_BAD_ARG;
     }
 
-    ghost -> turns_left = 
+    ghost -> turns_left = TURN_COUNT_MAX;
     ghost -> type = ghost_random();
 
     if (building -> room_count < 2) {
