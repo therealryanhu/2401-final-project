@@ -23,11 +23,11 @@ int hunter_turn(Building *building, Hunter *hunter, int fear_max)
 {
 	int err;
 
-	// start recording
-	struct Recorder *rec;
-	recorder_open(rec, ENTITY_HUNTER, hunter->id);
+	// fear rises if ghost is here
 
-	record_event(rec, REC_INIT, hunter->location->index, 0);
+	// leave? dawn, or too afraid
+	if (hunter->fear >= fear_max)
+		return C_ERR_NOT_IMPLEMENTED; // room_leave();
 
 	return C_OK;
 }

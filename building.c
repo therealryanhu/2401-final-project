@@ -1,3 +1,4 @@
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -155,23 +156,31 @@ void building_cleanup(Building *building)
 		if (hunter == NULL)
 			continue;
 
-		TrailNode *temp = hunter->trail->head;
+		if (hunter->trail != NULL) {
+			TrailNode *temp = hunter->trail->head;
 
-		while (temp != NULL) {
-			TrailNode *next = temp->next;
-			free(temp);
-			temp = next;
+			while (temp != NULL) {
+				TrailNode *next = temp->next;
+				free(temp);
+				temp = next;
+			}
+
+			free(hunter->trail);
 		}
 
 		free(hunter);
 	}
 	free(building->hunters);
+
+	building->hunters = NULL;
+	building->hunters_count = 0;
+	building->hunters_capacity = 0;
 }
 
 int hunters_load(Building *building, const char *path)
 {
 	FILE *fp;
-	int err;
+	int err = C_OK;
 
 	if (building == NULL || path == NULL)
 		return C_ERR_BAD_ARG;
@@ -188,45 +197,57 @@ int hunters_load(Building *building, const char *path)
 		// allocates pointers only !!!
 		malloc(building->hunters_capacity * sizeof(*building->hunters));
 
-	if (building->hunters == NULL)
+	if (building->hunters == NULL) {
+		fclose(fp);
 		return C_ERR_ALLOC;
+	}
 
 	// read file
 	int i = 0;
 	while (1) {
 		// resize array if necessary
-		if (i == building->hunters_capacity)
-			if ((err = resize_hunters(building)) != C_OK)
+		if (i == building->hunters_capacity) {
+			err = resize_hunters(building);
+			if (err != C_OK) {
 				break;
+			}
+		}
 
-		// create new hunter
-		err = new_hunter(building->hunters[i], fp);
-		if (err != C_OK)
+		// allocate new hunter
+		Hunter *new_hunter = malloc(sizeof(Hunter));
+		if (new_hunter == NULL) {
+			err = C_ERR_ALLOC;
 			break;
+		}
+
+		// read hunter name
+		int read = fread(new_hunter, 1, HUNTER_RECORD_SIZE, fp);
+		if (read < HUNTER_RECORD_SIZE) {
+			free(new_hunter);
+			err = C_ERR_BAD_INPUT;
+			break;
+		}
+
+		// initialize hunter
+		new_hunter->id = 0;
+		new_hunter->fear = 0;
+		new_hunter->device = DEV_NONE;
+		new_hunter->location = building->entry;
+		new_hunter->trail = NULL;
+		new_hunter->heading_back = false;
+
+		building->hunters[i] = new_hunter;
 
 		i++;
 		building->hunters_count += 1;
 	}
 
-	if (err != 0) {
-		fclose(fp);
-		return C_ERR_BAD_INPUT;
-	}
-
 	fclose(fp);
-	return C_OK;
-}
 
-int new_hunter(Hunter *new_hunter, FILE *fp)
-{
-	new_hunter = malloc(sizeof(Hunter));
-	if (new_hunter == NULL)
-		return C_ERR_ALLOC;
-
-	// read hunter name
-	int read = fread(new_hunter, 1, HUNTER_RECORD_SIZE, fp);
-	if (read < HUNTER_RECORD_SIZE)
-		return C_ERR_BAD_INPUT;
+	if (err != C_OK) {
+		building_cleanup(building);
+		return err;
+	}
 
 	return C_OK;
 }
