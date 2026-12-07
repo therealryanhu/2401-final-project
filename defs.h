@@ -41,6 +41,9 @@ typedef struct Room {
 	uint32_t connections;
 	int connections_count;
 	int index;
+	int has_ghost;
+	int hunter_count;
+	uint32_t evidence;
 	Van *van;
 	struct Room *connections_arr[BLDG_MAX_ROOMS];
 } Room;
@@ -71,6 +74,7 @@ typedef struct Hunter {
 	int fear;
 	int fear_limit;
 	int device;
+	int no_of_turns_left = 0;
 	Room *location;
 	Trail *trail;
 	struct Recorder rec;
@@ -85,6 +89,13 @@ typedef struct Building {
 	int hunters_capacity;
 	Van van;
 } Building;
+
+typedef struct Ghost {
+	GhostType type;
+	Room *location;
+	int turns_left;
+	struct Reorder rec;
+} Ghost;
 
 /* --- FUNCTIONS --- */
 
@@ -104,4 +115,12 @@ int hunter_turn(Building *building, Hunter *hunter, int fear_max);
 int trail_add(Trail *t, Room *r);
 int trail_remove(Trail *t);
 
+//room.c
+int room_enter(Room *room, struct Recorder *rec, int is_ghost, int is_returning);
+int room_leave(Room *room, struct Recorder *rec, int is_ghost);
+int room_exit(Room *room, struct Recorder *rec, int is_ghost, int reason);
+int room_haunt(Room *room, struct Recorder *rec, uint32_t evidence_bit);
+int room_search(Room *room, struct Recorder *rec, Device device, uint32_t *found_bit);
+
 #endif
+
