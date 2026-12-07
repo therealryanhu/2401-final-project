@@ -1,3 +1,4 @@
+#include "tools.h"
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -6,6 +7,7 @@
 
 #include "defs.h"
 #include "common.h"
+#include <time.h>
 
 int building_load(Building *building, const char *path)
 {
@@ -109,11 +111,13 @@ int load_header(FILE *fp, Building *building, struct Header *header)
 		if (header->reserved[i] != 0)
 			return C_ERR_BAD_INPUT;
 
-	building->van.emf_devices = header->emf_devices;
-	building->van.fingerprint_devices = header->fingerprint_devices;
-	building->van.radio_devices = header->radio_devices;
-	building->van.temperature_devices = header->temperature_devices;
-	building->van.writing_devices = header->writing_devices;
+	building->van.devices[DEV_EMF] = header->emf_devices;
+	building->van.devices[DEV_PRINT] = header->fingerprint_devices;
+	building->van.devices[DEV_RADIO] = header->radio_devices;
+	building->van.devices[DEV_TEMP] = header->temperature_devices;
+	building->van.devices[DEV_WRITING] = header->writing_devices;
+
+	building->van.case_board = EV_NONE;
 
 	building->room_count = header->room_count;
 
@@ -156,20 +160,10 @@ void building_cleanup(Building *building)
 		if (hunter == NULL)
 			continue;
 
-		if (hunter->trail != NULL) {
-			TrailNode *temp = hunter->trail->head;
-
-			while (temp != NULL) {
-				TrailNode *next = temp->next;
-				free(temp);
-				temp = next;
-			}
-
-			free(hunter->trail);
-		}
-
+		trail_cleanup(hunter->trail);
 		free(hunter);
 	}
+
 	free(building->hunters);
 
 	building->hunters = NULL;
@@ -232,9 +226,11 @@ int hunters_load(Building *building, const char *path)
 		new_hunter->id = 0;
 		new_hunter->fear = 0;
 		new_hunter->device = DEV_NONE;
-		new_hunter->location = building->entry;
-		new_hunter->trail = NULL;
+		new_hunter->room = building->entry;
 		new_hunter->heading_back = false;
+
+		trail_init(&new_hunter->trail);
+		recorder_open(&new_hunter->rec, ENTITY_HUNTER, new_hunter->id);
 
 		building->hunters[i] = new_hunter;
 
