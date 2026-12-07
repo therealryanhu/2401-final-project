@@ -112,7 +112,7 @@ int new_hunter(Hunter **new_hunter, FILE *fp, int id);
 int hunter_turn(Building *building, Hunter *hunter, int fear_max);
 int van_report(Van *van, Hunter *hunter);
 int van_return(Van *van, Hunter *hunter);
-enum Device van_take(Van *van, Hunter *hunter);
+int van_take(Van *van, Hunter *hunter);
 
 // trail.c
 int trail_add(Trail *t, Room *r);

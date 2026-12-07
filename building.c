@@ -1,13 +1,12 @@
-#include "tools.h"
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
+#include "tools.h"
 #include "defs.h"
 #include "common.h"
-#include <time.h>
 
 int building_load(Building *building, const char *path)
 {
@@ -218,6 +217,17 @@ int hunters_load(Building *building, const char *path)
 
 		// read hunter name
 		int read = fread(new_hunter, 1, HUNTER_RECORD_SIZE, fp);
+
+		if (read == 0) {
+			free(new_hunter);
+
+			if (feof(fp))
+				break;
+
+			err = C_ERR_IO;
+			break;
+		}
+
 		if (read < HUNTER_RECORD_SIZE) {
 			free(new_hunter);
 			err = C_ERR_BAD_INPUT;
@@ -233,8 +243,18 @@ int hunters_load(Building *building, const char *path)
 		new_hunter->heading_back = false;
 		new_hunter->evidence = EV_NONE;
 
-		trail_init(&new_hunter->trail);
-		recorder_open(&new_hunter->rec, ENTITY_HUNTER, new_hunter->id);
+		err = trail_init(&new_hunter->trail);
+		if (err != C_OK) {
+			free(new_hunter);
+			break;
+		}
+
+		err = recorder_open(&new_hunter->rec, ENTITY_HUNTER,
+				    new_hunter->id);
+		if (err != C_OK) {
+			free(new_hunter);
+			break;
+		}
 
 		building->hunters[i] = new_hunter;
 
