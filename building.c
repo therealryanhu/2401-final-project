@@ -230,8 +230,10 @@ int hunters_load(Building *building, const char *path)
 		new_hunter->id = 0;
 		new_hunter->fear = 0;
 		new_hunter->device = DEV_NONE;
-		new_hunter->room = building->entry;
+		new_hunter->remaining_turns = 0; //placeholder for now (replace if needed)
+		new_hunter->location = building->entry;
 		new_hunter->heading_back = false;
+
 
 		trail_init(&new_hunter->trail);
 		recorder_open(&new_hunter->rec, ENTITY_HUNTER, new_hunter->id);

@@ -69,7 +69,7 @@ int room_haunt(Room *room, struct Recorder *rec, uint32_t evidence_bit) {
     return C_OK;
 }//end of room_haunt method
 
-int room_search(Room *room, struct Recorder *rec, Device device, uint32_t *found_bit) {
+int room_search(Room *room, struct Recorder *rec, enum Device device, uint32_t *found_bit) {
     
     if (room == NULL || rec == NULL || found_bit == NULL) {
         return C_ERR_BAD_ARG;
@@ -92,7 +92,7 @@ int room_search(Room *room, struct Recorder *rec, Device device, uint32_t *found
     return C_OK;
 }//end of room_search method
 
-int room_exit(Room *room, struct Recorder *rec, int is_ghost, int reason) {
+int room_exit(Room *room, struct Recorder *rec, int is_ghost, int reason_for_leaving) {
     
     if (room == NULL || rec == NULL) {
         return C_ERR_BAD_ARG;
@@ -104,7 +104,7 @@ int room_exit(Room *room, struct Recorder *rec, int is_ghost, int reason) {
     else if (room -> hunter_count > 0) {
         room -> hunter_count--;
     }
-    record_event(rec, REC_EXIT, room -> index, reason);
+    record_event(rec, REC_EXIT, room -> index, reason_for_leaving);
 
     return C_OK;
 }//end of room_exit method

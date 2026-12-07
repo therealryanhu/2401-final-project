@@ -69,9 +69,7 @@ typedef struct Hunter {
 	int id;
 	int fear;
 	int device;
-	int no_of_turns_left = 0;
 	Room *location;
-	Room *room;
 	Trail *trail;
 	struct Recorder rec;
 	bool heading_back;
@@ -90,10 +88,10 @@ typedef struct Building {
 } Building;
 
 typedef struct Ghost {
-	GhostType type;
+	enum GhostType type;
 	Room *location;
 	int turns_left;
-	struct Reorder rec;
+	struct Recorder rec;
 } Ghost;
 
 /* --- FUNCTIONS --- */
@@ -125,9 +123,12 @@ void trail_cleanup(Trail *t);
 //room.c
 int room_enter(Room *room, struct Recorder *rec, int is_ghost, int is_returning);
 int room_leave(Room *room, struct Recorder *rec, int is_ghost);
-int room_exit(Room *room, struct Recorder *rec, int is_ghost, int reason);
+int room_exit(Room *room, struct Recorder *rec, int is_ghost, int reason_for_leaving);
 int room_haunt(Room *room, struct Recorder *rec, uint32_t evidence_bit);
-int room_search(Room *room, struct Recorder *rec, Device device, uint32_t *found_bit);
+int room_search(Room *room, struct Recorder *rec, enum Device device, uint32_t *found_bit);
+
+//ghost.c
+
 
 #endif
 
