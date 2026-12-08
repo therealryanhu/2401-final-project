@@ -74,15 +74,13 @@ int main(int argc, char *argv[])
 
 	// main loop
 	while (ghost.location != NULL || hunters_active_helper(&building) > 0) {
-		if (ghost.location == NULL) {
-			fprintf(stderr, "ghost location is null\n");
-			return 1;
+		if (ghost.location != NULL) {
+			err = ghost_turn(&ghost);
+			if (err != C_OK)
+				return printerr(
+					"There was an error on the ghosts turn.\n",
+					err);
 		}
-
-		err = ghost_turn(&ghost);
-		if (err != C_OK)
-			printerr("There was an error on the ghosts turn.\n",
-				 err);
 
 		for (int i = 0; i < building.hunters_count; i++) {
 			if (building.hunters[i]->remaining_turns > 0) {
@@ -90,14 +88,14 @@ int main(int argc, char *argv[])
 						  building.hunters[i], ghost,
 						  config.fear_max);
 				if (err != C_OK)
-					printerr(
+					return printerr(
 						"There was an error on the hunters turn.\n",
 						err);
 			}
 		}
 	}
 
-	//To close the recorders
+	// To close the recorders
 	recorder_close(&ghost.rec);
 	for (int i = 0; i < building.hunters_count; i++) {
 		recorder_close(&building.hunters[i]->rec);

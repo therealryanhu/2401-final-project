@@ -1,7 +1,7 @@
 #include "defs.h"
 #include <stdlib.h>
 
-int trail_init(Trail **t)
+int trail_init(Trail **t, Building *building)
 {
 	if (t == NULL)
 		return C_ERR_BAD_ARG;
@@ -12,6 +12,8 @@ int trail_init(Trail **t)
 
 	(*t)->head = NULL;
 	(*t)->count = 0;
+
+	trail_add(*t, building->entry);
 
 	return C_OK;
 }

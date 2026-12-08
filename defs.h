@@ -120,7 +120,7 @@ int van_take(Van *van, Hunter *hunter);
 int trail_add(Trail *t, Room *r);
 Room *trail_pop(Trail *t);
 int trail_clear(Trail *t);
-int trail_init(Trail **t);
+int trail_init(Trail **t, Building *building);
 void trail_cleanup(Trail *t);
 
 //room.c
