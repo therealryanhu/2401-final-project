@@ -1,43 +1,105 @@
 #include "common.h"
 #include "defs.h"
 #include "tools.h"
+#include <stdbool.h>
 #include <stdint.h>
+#include <stdlib.h>
 #include <string.h>
-#include <time.h>
 
-/*
-Event           Record it                                 arg
-REC_INIT        When the entity is placed at the start    The ghost’s type, or 0
-REC_LEAVE       As it’s removed from a room               0
-REC_ENTER       As it’s added to a room                   1 if a hunter is following its trail back, else 0
-REC_READ        As it uses its device in the room         The device
-REC_FOUND       When that reading finds evidence          The evidence bit
-REC_REPORT      As evidence is added to the case board    The evidence bits
-REC_CHECKOUT    Right after it takes a device             The device
-REC_RETURN      Right before it gives a device back       The device
-REC_EXIT        As it’s removed from its room for the     The hunter’s exit reason
-                last time, instead of REC_LEAVE         
-*/
-
-int hunter_turn(Building *building, Hunter *hunter, int fear_max)
+int hunter_turn(Building *building, Hunter *hunter, Ghost ghost, int fear_max)
 {
 	if (building == NULL || hunter == NULL)
 		return C_ERR_BAD_ARG;
 
-	int err;
+	int err = C_OK;
+	Van *van = &building->van;
 
 	// Fear: rises if the ghost is here
-	// if (hunter->room == building->ghost.room)
-	// 	hunter->fear++;
+	if (hunter->location == ghost.location)
+		hunter->fear++;
 
 	// Leave? Dawn, or too afraid?
-	if (hunter->fear >= fear_max || hunter->remaining_turns == 0)
-		return C_ERR_NOT_IMPLEMENTED; // room_leave();
+	if (hunter->fear >= fear_max)
+		hunter->exit_reason = EXIT_AFRAID;
+	if (hunter->remaining_turns <= 0)
+		hunter->exit_reason = EXIT_DAWN;
+
+	if (hunter->exit_reason != EXIT_NONE) {
+		err = room_exit(hunter->location, &hunter->rec, false,
+				hunter->exit_reason);
+		return err;
+	}
+
+	// At the van? With no device, or heading back?
+	if (hunter->location == building->entry &&
+	    (hunter->device == DEV_NONE || hunter->heading_back)) {
+		trail_clear(hunter->trail);
+
+		err = van_report(van, hunter);
+		if (err != C_OK) {
+			return err;
+		}
+
+		// identify ghosts
+		enum GhostType *identified_ghost = NULL;
+		if (evidence_identifies_ghost(van->case_board,
+					      identified_ghost)) {
+			hunter->exit_reason = EXIT_EVIDENCE;
+			err = room_exit(hunter->location, &hunter->rec, false,
+					hunter->exit_reason);
+			return err;
+		}
+
+		// return device
+		err = van_return(van, hunter);
+		if (err != C_OK) {
+			return err;
+		}
+
+		// (try to) take device
+		err = van_take(van, hunter);
+		if (err == C_ERR_BAD_ARG) {
+			return err;
+		}
+	}
+
+	// not holding a device
+	if (hunter->device == DEV_NONE) {
+		record_end_turn(&hunter->rec);
+		return err;
+	}
+
+	// search
+	room_search(hunter->location, &hunter->rec, hunter->device,
+		    &hunter->evidence);
+
+	// get next room
+	Room *next_room;
+	if (hunter->heading_back) {
+		next_room = trail_pop(hunter->trail);
+		if (next_room == NULL) {
+			trail_clear(hunter->trail);
+		}
+	} else {
+		int room_id =
+			tools_rand_int(0, hunter->location->connections_count);
+		next_room = hunter->location->connections_arr[room_id];
+	}
+
+	// move to next room
+	if (next_room != NULL) {
+		room_leave(hunter->location, &hunter->rec, false);
+		hunter->location = next_room;
+		trail_add(hunter->trail, next_room);
+		room_enter(hunter->location, &hunter->rec, false,
+			   hunter->heading_back);
+	}
 
 	// At the van? With no device, or heading back?
 
 	hunter->remaining_turns--;
-	return C_OK;
+	record_end_turn(&hunter->rec);
+	return err;
 }
 
 int van_report(Van *van, Hunter *hunter)
@@ -45,8 +107,13 @@ int van_report(Van *van, Hunter *hunter)
 	if (van == NULL || hunter == NULL)
 		return C_ERR_BAD_ARG;
 
+	EvidenceByte old = van->case_board;
 	van->case_board |= hunter->evidence;
 	hunter->evidence = EV_NONE;
+
+	if (van->case_board != old)
+		record_event(&hunter->rec, REC_REPORT, hunter->location->index,
+			     van->case_board);
 
 	return C_OK;
 }
@@ -56,8 +123,11 @@ int van_return(Van *van, Hunter *hunter)
 	if (van == NULL || hunter == NULL)
 		return C_ERR_BAD_ARG;
 
-	if (hunter->device < 0 || hunter->device > NUM_DEVICES - 1)
+	if (hunter->device < DEV_NONE || hunter->device > NUM_DEVICES - 1)
 		return C_ERR_OUT_OF_RANGE;
+
+	record_event(&hunter->rec, REC_RETURN, hunter->location->index,
+		     hunter->device);
 
 	van->devices[hunter->device]++;
 	hunter->device = DEV_NONE;
@@ -75,6 +145,8 @@ int van_take(Van *van, Hunter *hunter)
 			hunter->device = i;
 			van->devices[i]--;
 
+			record_event(&hunter->rec, REC_CHECKOUT,
+				     hunter->location->index, hunter->device);
 			return C_OK;
 		}
 	}

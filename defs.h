@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "tools.h"
+#include <stdbool.h>
 
 /* --- DEFS --- */
 
@@ -110,7 +111,7 @@ int resize_hunters(Building *building);
 int new_hunter(Hunter **new_hunter, FILE *fp, int id);
 
 // hunter.c
-int hunter_turn(Building *building, Hunter *hunter, int fear_max);
+int hunter_turn(Building *building, Hunter *hunter, Ghost ghost, int fear_max);
 int van_report(Van *van, Hunter *hunter);
 int van_return(Van *van, Hunter *hunter);
 int van_take(Van *van, Hunter *hunter);
@@ -119,18 +120,18 @@ int van_take(Van *van, Hunter *hunter);
 int trail_add(Trail *t, Room *r);
 Room *trail_pop(Trail *t);
 int trail_clear(Trail *t);
-int trail_init(Trail **t);
+int trail_init(Trail **t, Building *building);
 void trail_cleanup(Trail *t);
 
 //room.c
-int room_enter(Room *room, struct Recorder *rec, int is_ghost,
-	       int is_returning);
-int room_leave(Room *room, struct Recorder *rec, int is_ghost);
-int room_exit(Room *room, struct Recorder *rec, int is_ghost,
-	      int reason_for_leaving);
-int room_haunt(Room *room, struct Recorder *rec, uint32_t evidence_bit);
+int room_enter(Room *room, struct Recorder *rec, bool is_ghost,
+	       bool is_returning);
+int room_leave(Room *room, struct Recorder *rec, bool is_ghost);
+int room_exit(Room *room, struct Recorder *rec, bool is_ghost,
+	      enum ExitReason reason_for_leaving);
+int room_haunt(Room *room, struct Recorder *rec, EvidenceByte evidence_bit);
 int room_search(Room *room, struct Recorder *rec, enum Device device,
-		uint32_t *found_bit);
+		EvidenceByte *found_bit);
 
 //ghost.c
 int ghost_place(Ghost *ghost, Building *building);

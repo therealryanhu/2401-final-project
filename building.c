@@ -244,7 +244,7 @@ int hunters_load(Building *building, const char *path)
 		new_hunter->evidence = EV_NONE;
 		new_hunter->exit_reason = EXIT_NONE;
 
-		err = trail_init(&new_hunter->trail);
+		err = trail_init(&new_hunter->trail, building);
 		if (err != C_OK) {
 			free(new_hunter);
 			break;
@@ -256,6 +256,9 @@ int hunters_load(Building *building, const char *path)
 			free(new_hunter);
 			break;
 		}
+
+		record_event(&new_hunter->rec, REC_INIT,
+			     new_hunter->location->index, 0);
 
 		building->hunters[i] = new_hunter;
 

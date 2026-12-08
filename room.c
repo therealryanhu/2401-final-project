@@ -43,7 +43,7 @@ int room_enter(Room *room, struct Recorder *rec, int is_ghost, int is_returning)
 		room->hunter_count++;
 	}
 
-	record_event(rec, REC_ENTER, room->index, is_returning ? 1 : 0);
+	record_event(rec, REC_ENTER, room->index, is_returning ? true : false);
 
 	return C_OK;
 } //end of room_enter method
@@ -103,7 +103,7 @@ int room_search(Room *room, struct Recorder *rec, enum Device device, uint32_t *
 
 	*found_bit = 0;
 
-	uint32_t bit = (uint32_t)evidence_from_index((int)device);
+	EvidenceByte bit = evidence_from_index(device);
 	if (bit == EV_NONE) {
 		return C_ERR_BAD_ARG;
 	}
