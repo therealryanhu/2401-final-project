@@ -34,23 +34,25 @@ int hunter_turn(Building *building, Hunter *hunter, Ghost ghost, int fear_max)
 	}
 
 	// At the van? With no device, or heading back?
-	if (hunter->location == building->entry &&
-	    (hunter->device == DEV_NONE || hunter->heading_back)) {
+	if (hunter->location == building->entry) {
+		// reset trail
 		trail_clear(hunter->trail);
-		err = trail_add(hunter->trail, building->entry);
 		if (err != C_OK)
 			return err;
 
 		// report
-		err = van_report(van, hunter);
-		if (err != C_OK) {
-			return err;
+		if (hunter->evidence != EV_NONE) {
+			err = van_report(van, hunter);
+			if (err != C_OK) {
+				return err;
+			}
 		}
 
 		// identify ghosts
 		enum GhostType *identified_ghost = NULL;
 		if (evidence_identifies_ghost(van->case_board,
 					      identified_ghost)) {
+			// solved
 			hunter->exit_reason = EXIT_EVIDENCE;
 			err = room_exit(hunter->location, &hunter->rec, false,
 					hunter->exit_reason);
@@ -89,6 +91,9 @@ int hunter_turn(Building *building, Hunter *hunter, Ghost ghost, int fear_max)
 	// search
 	EvidenceByte found_bit = EV_NONE;
 
+	if (hunter->device == DEV_NONE) {
+		fprintf(stderr, "ERROR: attempting search without device\n");
+	}
 	err = room_search(hunter->location, &hunter->rec, hunter->device,
 			  &found_bit);
 
@@ -105,15 +110,13 @@ int hunter_turn(Building *building, Hunter *hunter, Ghost ghost, int fear_max)
 	if (hunter->heading_back) {
 		next_room = trail_pop(hunter->trail);
 
+		// no more rooms to retrace
 		if (next_room == NULL) {
-			// no more rooms to retrace
-			hunter->heading_back = false;
 			goto END_SUCCESS;
 		}
 	} else {
-		int room_id = tools_rand_int(
-			0, hunter->location->connections_count - 1);
-
+		int room_id =
+			tools_rand_int(0, hunter->location->connections_count);
 		next_room = hunter->location->connections_arr[room_id];
 	}
 
@@ -124,6 +127,15 @@ int hunter_turn(Building *building, Hunter *hunter, Ghost ghost, int fear_max)
 			err = trail_add(hunter->trail, hunter->location);
 			if (err != C_OK)
 				return err;
+		}
+
+		if (next_room == hunter->location) {
+			fprintf(stderr,
+				"Hunter attempting to move into its current room!\n");
+			fprintf(stderr, "Heading back: %d\n",
+				hunter->heading_back);
+			fprintf(stderr, "Trail count: %d\n",
+				hunter->trail->count);
 		}
 
 		err = room_leave(hunter->location, &hunter->rec, false);
@@ -168,7 +180,7 @@ int van_return(Van *van, Hunter *hunter)
 	if (hunter->device == DEV_NONE)
 		return C_ERR_BAD_ARG;
 
-	if (hunter->device < DEV_NONE || hunter->device > NUM_DEVICES - 1)
+	if (hunter->device < DEV_NONE || hunter->device >= NUM_DEVICES)
 		return C_ERR_OUT_OF_RANGE;
 
 	record_event(&hunter->rec, REC_RETURN, hunter->location->index,
@@ -188,13 +200,16 @@ int van_take(Van *van, Hunter *hunter)
 	if (hunter->device != DEV_NONE)
 		return C_ERR_BAD_ARG;
 
-	for (int i = 0; i < NUM_DEVICES; i++) {
+	for (int i = DEV_NONE + 1; i < NUM_DEVICES; i++) {
 		if (van->devices[i] > 0) {
 			hunter->device = i;
 			van->devices[i]--;
 
-			if (hunter->device == DEV_NONE)
-				printf("\n\nhere\n\n");
+			if (hunter->device == DEV_NONE) {
+				fprintf(stderr,
+					"ERROR: attempting to checkout DEV_NONE\n");
+				return C_ERR_BAD_INPUT;
+			}
 
 			record_event(&hunter->rec, REC_CHECKOUT,
 				     hunter->location->index, hunter->device);

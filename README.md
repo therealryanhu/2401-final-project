@@ -1,13 +1,13 @@
 # Final Project: Simulating the Hunt
 
-TODO: Ryan Hu and student ID.
+TODO: Ryan Hu 101370711
 
-Partner: Justin Young Pow - 101388069, Collaberating Partner (Worked on it together).
+Partner: Justin Young Pow - 101388069, Collaborating Partner (Worked on it together).
 
 Justin: Wrote ghost.c, room.c, the helper hunter function in main.c and a lot of the main loop in main.c.
 Added extra definitions and declarations in defs.h.
 
-Ryan: Wrote trail.c, hunter.c, part of main.c, building.c ...
+Ryan: Wrote trail.c, hunter.c, part of main.c, building.c
 Added extra definitions and declarations in defs.h.
 
 This program simulates a ghost hunt where a set number of hunters explore a building where one ghost 
@@ -17,6 +17,10 @@ The program features randomized ghost and hunter movement, as well as randomized
 ## Building and Running
 
 TODO: The commands that build, run, test, and clean up the program, and what you should expect to see.
+Build: `make`
+Run: `./hunt <building.bldg> <crew.crew> [--threaded] [--seed N] [--tick USEC] [--fear N] [--watch]`
+Test: `./tester <building.bldg> [--threaded]` or `./test_bldg <building.bldg>`
+Clean: `make clean`
 
 ## Design
 
@@ -50,9 +54,8 @@ question, then answer it in a few sentences: what you chose, and why.
    of switching around pointers. I chose to answer this question because it seemed like a question I believed I could answer well.
 
 2. How large is the turn budget (e.g., 200 turns)? Most runs should end some other way before it runs out.
-   
 
-3. TODO
+3. 
 
 ## Bonus Tasks
 
@@ -60,9 +63,7 @@ I provided fuller documentation in every file. - Justin
 
 ## Credits
 
-TODO: Every source you used, as described in the Assignment Handbook. For code reused from your own past
-assignments, say which assignment and which functions. Name your discussion partner, if you had one, and
-what you discussed. Write "None" if you did not use any.
+None.
 
 ## Certification
 
