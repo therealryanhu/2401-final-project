@@ -242,6 +242,7 @@ int hunters_load(Building *building, const char *path)
 		new_hunter->location = building->entry;
 		new_hunter->heading_back = false;
 		new_hunter->evidence = EV_NONE;
+		new_hunter->exit_reason = EXIT_NONE;
 
 		err = trail_init(&new_hunter->trail);
 		if (err != C_OK) {

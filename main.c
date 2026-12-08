@@ -1,4 +1,5 @@
 #include "common.h"
+#include "tools.h"
 #include <stdio.h>
 
 #include "defs.h"
@@ -25,6 +26,23 @@ int printerr(const char *message, int code)
 	return code;
 }
 
+void print_actual_ghost(enum GhostType ghost)
+{
+	if (ghost == GH_POLTERGEIST) {
+	} else if (ghost == GH_NAPPA) {
+	} else if (ghost == GH_WISP) {
+	} else if (ghost == GH_BANSHEE) {
+	} else if (ghost == GH_BULLIES) {
+	} else if (ghost == GH_PHANTOM) {
+	} else if (ghost == GH_WRAITH) {
+	} else if (ghost == GH_SHADE) {
+	} else if (ghost == GH_PERONA) {
+	} else if (ghost == GH_SPIRIT) {
+	} else {
+		printf("this is not a ghost... very spooky...\n");
+	}
+}
+
 int main(int argc, char *argv[])
 {
 	int err = C_OK;
@@ -48,12 +66,13 @@ int main(int argc, char *argv[])
 	if ((err = ghost_place(&ghost, &building)) != C_OK)
 		return printerr("There was an error placing the ghost.\n", err);
 
-	//Run the drill: sequential, or threaded with --threaded.
+	// no threaded
 	if (config.threaded) {
 		fprintf(stderr, "threads not implemented\n");
 		return 1;
 	}
 
+	// main loop
 	while (ghost.location != NULL || hunters_active_helper(&building) > 0) {
 		if (ghost.location == NULL) {
 			fprintf(stderr, "ghost location is null\n");
@@ -86,6 +105,27 @@ int main(int argc, char *argv[])
 
 	// TODO: print the results.
 	building_print(&building);
+
+	// each hunters' exit reason
+	printf("Each hunters' exit reason:\n");
+	for (int i = 0; i < building.hunters_count; i++) {
+		printf("%d. ", building.hunters[i]->id);
+		printf("%s: ", building.hunters[i]->name);
+		printf("%s\n",
+		       exit_reason_to_string(building.hunters[i]->exit_reason));
+	}
+
+	// identified ghost
+	enum GhostType identifed_ghost;
+
+	printf("Identified ghost: ");
+	if (evidence_identifies_ghost(building.van.case_board,
+				      &identifed_ghost)) {
+		printf("%s\n", ghost_to_string(identifed_ghost));
+		print_actual_ghost(identifed_ghost);
+	} else {
+		printf("No ghost identified.\n");
+	}
 
 	// building cleanup
 	building_cleanup(&building);

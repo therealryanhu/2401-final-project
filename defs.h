@@ -76,6 +76,7 @@ typedef struct Hunter {
 	bool heading_back;
 	int remaining_turns;
 	EvidenceByte evidence;
+	enum ExitReason exit_reason;
 } Hunter;
 
 typedef struct Building {
