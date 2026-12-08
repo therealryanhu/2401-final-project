@@ -106,11 +106,14 @@ int hunter_turn(Building *building, Hunter *hunter, Ghost ghost, int fear_max)
 		next_room = trail_pop(hunter->trail);
 
 		if (next_room == NULL) {
-			trail_clear(hunter->trail);
+			// no more rooms to retrace
+			hunter->heading_back = false;
+			goto END_SUCCESS;
 		}
 	} else {
-		int room_id =
-			tools_rand_int(0, hunter->location->connections_count);
+		int room_id = tools_rand_int(
+			0, hunter->location->connections_count - 1);
+
 		next_room = hunter->location->connections_arr[room_id];
 	}
 
@@ -189,6 +192,9 @@ int van_take(Van *van, Hunter *hunter)
 		if (van->devices[i] > 0) {
 			hunter->device = i;
 			van->devices[i]--;
+
+			if (hunter->device == DEV_NONE)
+				printf("\n\nhere\n\n");
 
 			record_event(&hunter->rec, REC_CHECKOUT,
 				     hunter->location->index, hunter->device);
