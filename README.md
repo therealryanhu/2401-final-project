@@ -34,10 +34,11 @@ choices that change how the drill plays out. If you hard-coded the building, say
 
 2. What did you find most difficult, frustrating, or confusing?
    I found the room searching to be the most confusing to write. - Justin
+   I found the hunter functionality to be the most difficult by far since it has many interconnected parts. - Ryan
 
 3. What did you find most interesting?
-   I found making the ghost_turn function to be the most interesting as I got to configure
-   the weight of each potential action the ghost could take.
+   I found making the ghost_turn function to be the most interesting as I got to configure the weight of each potential action the ghost could take. - Justin
+   I found `hunter_turn` to be the most interesting. - Ryan
 
 ## Design Questions
 
