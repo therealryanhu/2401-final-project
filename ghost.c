@@ -30,10 +30,11 @@ Then, open the recorder of the ghost and if that goes wrong return the error fla
 This is because 1 means there is a ghost in the room and 0 means there are none. Finally, record the event with REC_INIT and return
 C_OK. 
 */
-int ghost_place(Ghost *ghost, Building *building) {
-    if (ghost == NULL || building == NULL) {
-        return C_ERR_BAD_ARG;
-    }
+int ghost_place(Ghost *ghost, Building *building)
+{
+	if (ghost == NULL || building == NULL) {
+		return C_ERR_BAD_ARG;
+	}
 
 	ghost->turns_left = TURN_COUNT_MAX;
 	ghost->type = ghost_random();
@@ -72,10 +73,11 @@ turns left as they just took up a turn and record the end of the turn. If there 
 room and check for any errors in the process and return accordingly. Finally, set the location of the ghost to NULL 
 and return C_OK once out of the if/else statement.
 */
-int ghost_turn(Ghost *ghost) {
-    if (ghost == NULL || ghost -> location == NULL) {
-        return C_ERR_BAD_ARG;
-    }
+int ghost_turn(Ghost *ghost)
+{
+	if (ghost == NULL || ghost->location == NULL) {
+		return C_ERR_BAD_ARG;
+	}
 
 	if (ghost->turns_left > 0) {
 		int rand_action = tools_rand_int(0, 100);
@@ -115,11 +117,12 @@ to the evidence bit number at that specific bit index. Keep doing this until the
 which means that it is a possible piece of evidence for that specific ghost. Then get the result of calling the room_haunt()
 and return it.
 */
-int ghost_haunt(Ghost *ghost) {
-    if (ghost == NULL || ghost -> location == NULL) {
-        return C_ERR_BAD_ARG;
-    }
-    
+int ghost_haunt(Ghost *ghost)
+{
+	if (ghost == NULL || ghost->location == NULL) {
+		return C_ERR_BAD_ARG;
+	}
+
 	uint32_t bit;
 
 	do {
@@ -129,9 +132,9 @@ int ghost_haunt(Ghost *ghost) {
 
 	int result = room_haunt((ghost->location), (&ghost->rec), bit);
 
-    return result;
+	return result;
 
-    } //end of ghost_haunt method
+} //end of ghost_haunt method
 
 /*
 This function lets the ghost move to a connected room when called.
