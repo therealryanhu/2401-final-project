@@ -20,7 +20,7 @@ int hunter_turn(Building *building, Hunter *hunter, Ghost ghost, int fear_max)
 	// Leave? Dawn, or too afraid?
 	if (hunter->fear >= fear_max)
 		hunter->exit_reason = EXIT_AFRAID;
-	if (hunter->remaining_turns <= 0)
+	if (hunter->remaining_turns <= 1)
 		hunter->exit_reason = EXIT_DAWN;
 
 	if (hunter->exit_reason != EXIT_NONE) {
@@ -118,8 +118,7 @@ int hunter_turn(Building *building, Hunter *hunter, Ghost ghost, int fear_max)
 
 	// move to next room
 	if (next_room != NULL) {
-		if (!hunter->heading_back &&
-		    hunter->location != building->entry) {
+		if (!hunter->heading_back) {
 			err = trail_add(hunter->trail, hunter->location);
 			if (err != C_OK)
 				return err;

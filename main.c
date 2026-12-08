@@ -33,25 +33,25 @@ int printerr(const char *message, int code)
 void print_actual_ghost(enum GhostType ghost)
 {
 	if (ghost == GH_POLTERGEIST) {
-		printf ("You found a poltergeist...\n");
+		printf("You found a poltergeist...\n");
 	} else if (ghost == GH_NAPPA) {
-		printf ("You found a nappa...\n");
+		printf("You found a nappa...\n");
 	} else if (ghost == GH_WISP) {
-		printf ("You found a wisp...\n");
+		printf("You found a wisp...\n");
 	} else if (ghost == GH_BANSHEE) {
-		printf ("You found a banshee...\n");
+		printf("You found a banshee...\n");
 	} else if (ghost == GH_BULLIES) {
-		printf ("You found the bullies...\n");
+		printf("You found the bullies...\n");
 	} else if (ghost == GH_PHANTOM) {
-		printf ("You found a phantom...\n");
+		printf("You found a phantom...\n");
 	} else if (ghost == GH_WRAITH) {
-		printf ("You found a wraith...\n");
+		printf("You found a wraith...\n");
 	} else if (ghost == GH_SHADE) {
-		printf ("You found a shade...\n");
+		printf("You found a shade...\n");
 	} else if (ghost == GH_PERONA) {
-		printf ("You found a perona...\n");
+		printf("You found a perona...\n");
 	} else if (ghost == GH_SPIRIT) {
-		printf ("You found a spirit...\n");
+		printf("You found a spirit...\n");
 	} else {
 		printf("this is not a ghost... very spooky...\n");
 	}
@@ -100,15 +100,16 @@ int main(int argc, char *argv[])
 		}
 
 		for (int i = 0; i < building.hunters_count; i++) {
-			if (building.hunters[i]->remaining_turns > 0) {
-				err = hunter_turn(&building,
-						  building.hunters[i], ghost,
-						  config.fear_max);
-				if (err != C_OK) {
-					return printerr(
-						"There was an error on the hunters turn.\n",
-						err);
-				}
+			if (building.hunters[i]->remaining_turns == 0) {
+				continue;
+			}
+
+			err = hunter_turn(&building, building.hunters[i], ghost,
+					  config.fear_max);
+			if (err != C_OK) {
+				return printerr(
+					"There was an error on the hunters turn.\n",
+					err);
 			}
 		}
 	}
