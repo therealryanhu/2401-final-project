@@ -184,7 +184,7 @@ int van_return(Van *van, Hunter *hunter)
 		return C_ERR_OUT_OF_RANGE;
 
 	record_event(&hunter->rec, REC_RETURN, hunter->location->index,
-		     hunter->device);
+		     evidence_from_index(hunter->device));
 
 	van->devices[hunter->device]++;
 	hunter->device = DEV_NONE;
@@ -212,7 +212,7 @@ int van_take(Van *van, Hunter *hunter)
 			}
 
 			record_event(&hunter->rec, REC_CHECKOUT,
-				     hunter->location->index, hunter->device);
+				     hunter->location->index, evidence_from_index(hunter->device));
 			return C_OK;
 		}
 	}
