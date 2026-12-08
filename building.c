@@ -164,6 +164,8 @@ void building_cleanup(Building *building)
 			continue;
 
 		trail_cleanup(hunter->trail);
+		recorder_close(&hunter->rec);
+
 		free(hunter);
 	}
 
