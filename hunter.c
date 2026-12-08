@@ -41,11 +41,9 @@ int hunter_turn(Building *building, Hunter *hunter, Ghost ghost, int fear_max)
 			return err;
 
 		// report
-		if (hunter->evidence != EV_NONE) {
-			err = van_report(van, hunter);
-			if (err != C_OK) {
-				return err;
-			}
+		err = van_report(van, hunter);
+		if (err != C_OK) {
+			return err;
 		}
 
 		// identify ghosts
@@ -76,6 +74,7 @@ int hunter_turn(Building *building, Hunter *hunter, Ghost ghost, int fear_max)
 		err = van_take(van, hunter);
 		if (err != C_OK) {
 			if (err == C_ERR_NOT_FOUND) {
+				err = C_OK;
 				goto END_SUCCESS;
 			}
 			return err;
@@ -90,13 +89,10 @@ int hunter_turn(Building *building, Hunter *hunter, Ghost ghost, int fear_max)
 	if (hunter->device < DEV_EMF || hunter->device >= NUM_DEVICES)
 		return C_ERR_BAD_INPUT;
 
-	// seach
+	// search
 	EvidenceByte found_bit = EV_NONE;
-	fprintf(stderr, "[READ] Hunter %d: device %d, room %d\n", hunter->id,
-		hunter->device, hunter->location->index);
 	err = room_search(hunter->location, &hunter->rec, hunter->device,
 			  &found_bit);
-
 	if (err != C_OK)
 		return err;
 
@@ -122,20 +118,10 @@ int hunter_turn(Building *building, Hunter *hunter, Ghost ghost, int fear_max)
 
 	// move to next room
 	if (next_room != NULL) {
-		if (!hunter->heading_back &&
-		    hunter->location != building->entry) {
+		if (!hunter->heading_back) {
 			err = trail_add(hunter->trail, hunter->location);
 			if (err != C_OK)
 				return err;
-		}
-
-		if (next_room == hunter->location) {
-			fprintf(stderr,
-				"Hunter attempting to move into its current room!\n");
-			fprintf(stderr, "Heading back: %d\n",
-				hunter->heading_back);
-			fprintf(stderr, "Trail count: %d\n",
-				hunter->trail->count);
 		}
 
 		err = room_leave(hunter->location, &hunter->rec, false);
@@ -183,8 +169,6 @@ int van_return(Van *van, Hunter *hunter)
 	if (hunter->device < DEV_NONE || hunter->device >= NUM_DEVICES)
 		return C_ERR_OUT_OF_RANGE;
 
-	fprintf(stderr, "[RETURN] Hunter %d: device %d\n", hunter->id,
-		hunter->device);
 	record_event(&hunter->rec, REC_RETURN, hunter->location->index,
 		     evidence_from_index(hunter->device));
 
