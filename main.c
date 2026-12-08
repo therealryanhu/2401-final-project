@@ -1,8 +1,10 @@
 #include "common.h"
 #include "tools.h"
+#include <stdbool.h>
 #include <stdio.h>
 
 #include "defs.h"
+#include <string.h>
 
 /*
 This function is a helper function, used to calculate the hunters that are
@@ -92,10 +94,11 @@ int main(int argc, char *argv[])
 				err = hunter_turn(&building,
 						  building.hunters[i], ghost,
 						  config.fear_max);
-				if (err != C_OK)
+				if (err != C_OK) {
 					return printerr(
 						"There was an error on the hunters turn.\n",
 						err);
+				}
 			}
 		}
 	}

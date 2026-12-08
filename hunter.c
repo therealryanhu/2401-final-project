@@ -83,17 +83,17 @@ int hunter_turn(Building *building, Hunter *hunter, Ghost ghost, int fear_max)
 
 		hunter->heading_back = false;
 	}
-
-	// not holding a device
+	// check device before searching
 	if (hunter->device == DEV_NONE)
 		goto END_SUCCESS;
 
-	// search
-	EvidenceByte found_bit = EV_NONE;
+	if (hunter->device < DEV_EMF || hunter->device >= NUM_DEVICES)
+		return C_ERR_BAD_INPUT;
 
-	if (hunter->device == DEV_NONE) {
-		fprintf(stderr, "ERROR: attempting search without device\n");
-	}
+	// seach
+	EvidenceByte found_bit = EV_NONE;
+	fprintf(stderr, "[READ] Hunter %d: device %d, room %d\n", hunter->id,
+		hunter->device, hunter->location->index);
 	err = room_search(hunter->location, &hunter->rec, hunter->device,
 			  &found_bit);
 
@@ -183,6 +183,8 @@ int van_return(Van *van, Hunter *hunter)
 	if (hunter->device < DEV_NONE || hunter->device >= NUM_DEVICES)
 		return C_ERR_OUT_OF_RANGE;
 
+	fprintf(stderr, "[RETURN] Hunter %d: device %d\n", hunter->id,
+		hunter->device);
 	record_event(&hunter->rec, REC_RETURN, hunter->location->index,
 		     hunter->device);
 
@@ -205,14 +207,10 @@ int van_take(Van *van, Hunter *hunter)
 			hunter->device = i;
 			van->devices[i]--;
 
-			if (hunter->device == DEV_NONE) {
-				fprintf(stderr,
-					"ERROR: attempting to checkout DEV_NONE\n");
-				return C_ERR_BAD_INPUT;
-			}
-
 			record_event(&hunter->rec, REC_CHECKOUT,
-				     hunter->location->index, hunter->device);
+				     hunter->location->index,
+				     evidence_from_index(hunter->device));
+
 			return C_OK;
 		}
 	}

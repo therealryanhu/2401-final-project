@@ -107,6 +107,9 @@ int room_search(Room *room, struct Recorder *rec, enum Device device,
 		return C_ERR_BAD_ARG;
 	}
 
+	if (device < DEV_EMF || device >= NUM_DEVICES)
+		return C_ERR_BAD_ARG;
+
 	*found_bit = EV_NONE;
 
 	EvidenceByte bit = evidence_from_index(device);
