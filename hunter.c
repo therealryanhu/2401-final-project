@@ -160,13 +160,13 @@ int van_report(Van *van, Hunter *hunter)
 	if (van == NULL || hunter == NULL)
 		return C_ERR_BAD_ARG;
 
-	EvidenceByte old = van->case_board;
+	EvidenceByte added = hunter->evidence & ~van->case_board;
 	van->case_board |= hunter->evidence;
 	hunter->evidence = EV_NONE;
 
-	if (van->case_board != old)
+	if (added != EV_NONE)
 		record_event(&hunter->rec, REC_REPORT, hunter->location->index,
-			     van->case_board);
+			     added);
 
 	return C_OK;
 }
