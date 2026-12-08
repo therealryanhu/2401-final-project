@@ -87,7 +87,7 @@ int main(int argc, char *argv[])
 		for (int i = 0; i < building.hunters_count; i++) {
 			if (building.hunters[i]->remaining_turns > 0) {
 				err = hunter_turn(&building,
-						  building.hunters[i],
+						  building.hunters[i], ghost,
 						  config.fear_max);
 				if (err != C_OK)
 					printerr(

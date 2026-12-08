@@ -20,7 +20,8 @@ REC_EXIT       Both         As it’s removed from its room for the     The hunt
                             last time, instead of REC_LEAVE         
 */
 
-int room_enter(Room *room, struct Recorder *rec, int is_ghost, int is_returning)
+int room_enter(Room *room, struct Recorder *rec, bool is_ghost,
+	       bool is_returning)
 {
 	if (room == NULL || rec == NULL) {
 		return C_ERR_BAD_ARG;
@@ -32,12 +33,12 @@ int room_enter(Room *room, struct Recorder *rec, int is_ghost, int is_returning)
 		room->hunter_count++;
 	}
 
-	record_event(rec, REC_ENTER, room->index, is_returning ? 1 : 0);
+	record_event(rec, REC_ENTER, room->index, is_returning ? true : false);
 
 	return C_OK;
 } //end of room_enter method
 
-int room_leave(Room *room, struct Recorder *rec, int is_ghost)
+int room_leave(Room *room, struct Recorder *rec, bool is_ghost)
 {
 	if (room == NULL || rec == NULL) {
 		return C_ERR_BAD_ARG;
@@ -54,7 +55,7 @@ int room_leave(Room *room, struct Recorder *rec, int is_ghost)
 	return C_OK;
 } //end of room_leave method
 
-int room_haunt(Room *room, struct Recorder *rec, uint32_t evidence_bit)
+int room_haunt(Room *room, struct Recorder *rec, EvidenceByte evidence_bit)
 {
 	if (room == NULL || rec == NULL) {
 		return C_ERR_BAD_ARG;
@@ -68,7 +69,7 @@ int room_haunt(Room *room, struct Recorder *rec, uint32_t evidence_bit)
 } //end of room_haunt method
 
 int room_search(Room *room, struct Recorder *rec, enum Device device,
-		uint32_t *found_bit)
+		EvidenceByte *found_bit)
 {
 	if (room == NULL || rec == NULL || found_bit == NULL) {
 		return C_ERR_BAD_ARG;
@@ -76,7 +77,7 @@ int room_search(Room *room, struct Recorder *rec, enum Device device,
 
 	*found_bit = 0;
 
-	uint32_t bit = (uint32_t)evidence_from_index((int)device);
+	EvidenceByte bit = evidence_from_index(device);
 	if (bit == EV_NONE) {
 		return C_ERR_BAD_ARG;
 	}
@@ -91,8 +92,8 @@ int room_search(Room *room, struct Recorder *rec, enum Device device,
 	return C_OK;
 } //end of room_search method
 
-int room_exit(Room *room, struct Recorder *rec, int is_ghost,
-	      int reason_for_leaving)
+int room_exit(Room *room, struct Recorder *rec, bool is_ghost,
+	      enum ExitReason reason_for_leaving)
 {
 	if (room == NULL || rec == NULL) {
 		return C_ERR_BAD_ARG;
