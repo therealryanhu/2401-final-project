@@ -186,10 +186,13 @@ int van_take(Van *van, Hunter *hunter)
 	if (hunter->device != DEV_NONE)
 		return C_ERR_BAD_ARG;
 
-	for (int i = DEV_NONE + 1; i < NUM_DEVICES; i++) {
-		if (van->devices[i] > 0) {
-			hunter->device = i;
-			van->devices[i]--;
+	// take first random available device
+	while (1) {
+		int device_id = tools_rand_int(0, NUM_DEVICES);
+
+		if (van->devices[device_id] > 0) {
+			hunter->device = device_id;
+			van->devices[device_id]--;
 
 			record_event(&hunter->rec, REC_CHECKOUT,
 				     hunter->location->index,

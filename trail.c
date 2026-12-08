@@ -1,3 +1,4 @@
+#include "common.h"
 #include "defs.h"
 #include <stdlib.h>
 
@@ -13,7 +14,12 @@ int trail_init(Trail **t, Building *building)
 	(*t)->head = NULL;
 	(*t)->count = 0;
 
-	trail_add(*t, building->entry);
+	int err = trail_add(*t, building->entry);
+	if (err != C_OK) {
+		free(*t);
+		*t = NULL;
+		return err;
+	}
 
 	return C_OK;
 }

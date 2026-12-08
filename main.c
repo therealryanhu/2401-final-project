@@ -100,7 +100,7 @@ int main(int argc, char *argv[])
 		}
 
 		for (int i = 0; i < building.hunters_count; i++) {
-			if (building.hunters[i]->remaining_turns == 0) {
+			if (building.hunters[i]->remaining_turns <= 0) {
 				continue;
 			}
 
