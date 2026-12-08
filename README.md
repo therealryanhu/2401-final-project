@@ -1,12 +1,18 @@
 # Final Project: Simulating the Hunt
 
-TODO: Your name and student ID.
+TODO: Ryan Hu and student ID.
 
-Partner: TODO: your group partner's or your discussion partner's name and student ID, and which kind
-of partner they are. For a group submission, say what each of you worked on. Write "None" if you
-worked alone.
+Partner: Justin Young Pow - 101388069, Collaberating Partner (Worked on it together).
 
-TODO: One or two sentences describing what this program does.
+Justin: Wrote ghost.c, room.c, the helper hunter function in main.c and a lot of the main loop in main.c.
+Added extra definitions and declarations in defs.h.
+
+Ryan: Wrote trail.c, hunter.c, part of main.c, building.c ...
+Added extra definitions and declarations in defs.h.
+
+This program simulates a ghost hunt where a set number of hunters explore a building where one ghost 
+spawns randomly in one of it's rooms, with the goal of the hunters being to find evidence to identify the real ghost.
+The program features randomized ghost and hunter movement, as well as randomized ghost types, and evidence plants, etc.
 
 ## Building and Running
 
@@ -20,25 +26,37 @@ choices that change how the drill plays out. If you hard-coded the building, say
 ## Questions
 
 1. About how long did the project take you (in hours)?
-   TODO
+   Together, it took us around 20 hours each to finish this project.
+
 2. What did you find most difficult, frustrating, or confusing?
-   TODO
+   I found the room searching to be the most confusing to write. - Justin
+
 3. What did you find most interesting?
-   TODO
+   I found making the ghost_turn function to be the most interesting as I got to configure
+   the weight of each potential action the ghost could take.
 
 ## Design Questions
 
 Pick at least three of the open questions from the specification, or of your own. For each one, copy the
 question, then answer it in a few sentences: what you chose, and why.
 
-1. TODO
-2. TODO
+1. How likely is each of the ghost’s actions? How does it choose which evidence to leave, and where to move?
+   For the ghost's actions, there is a 10% chance that the ghost will stay idle, a 35% chance that the ghost will
+   drop evidence, and a 55% chance that the ghost will move. I represented these by using a if/else if/else statement where
+   if the random number generated from 0 to 100 is bigger than or equal to 90, the ghost will stay idle, then repeated this 
+   logic for the other two options. To choose which evidence to leave, a random index is rolled again and is turned into a bit
+   and then is compared to a potential bit of evidence of that type of ghost. To move, its another random spin of numbers 
+   that ranges from 0 to the amount of connections from the room that the ghost is currently in. From there, its just a matter 
+   of switching around pointers. I chose to answer this question because it seemed like a question I believed I could answer well.
+
+2. How large is the turn budget (e.g., 200 turns)? Most runs should end some other way before it runs out.
+   
+
 3. TODO
 
 ## Bonus Tasks
 
-TODO: Each bonus task you completed, with the commands to build and run it. Bonus tasks that aren't
-listed here aren't marked. Write "None" if you didn't attempt any.
+I provided fuller documentation in every file. - Justin
 
 ## Credits
 
@@ -49,4 +67,4 @@ what you discussed. Write "None" if you did not use any.
 ## Certification
 
 I/we did not use AI to generate any of the code for this project, and did not give any part of the
-specification or provided code to an AI system or post it online (yes/no): TODO
+specification or provided code to an AI system or post it online (yes/no): yes
