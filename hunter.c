@@ -122,8 +122,7 @@ int hunter_turn(Building *building, Hunter *hunter, Ghost ghost, int fear_max)
 
 	// move to next room
 	if (next_room != NULL) {
-		if (!hunter->heading_back &&
-		    hunter->location != building->entry) {
+		if (!hunter->heading_back) {
 			err = trail_add(hunter->trail, hunter->location);
 			if (err != C_OK)
 				return err;
