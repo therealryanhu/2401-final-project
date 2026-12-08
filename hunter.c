@@ -3,7 +3,6 @@
 #include "tools.h"
 #include <stdbool.h>
 #include <stdint.h>
-#include <stdlib.h>
 #include <string.h>
 
 int hunter_turn(Building *building, Hunter *hunter, Ghost ghost, int fear_max)
@@ -27,7 +26,10 @@ int hunter_turn(Building *building, Hunter *hunter, Ghost ghost, int fear_max)
 	if (hunter->exit_reason != EXIT_NONE) {
 		err = room_exit(hunter->location, &hunter->rec, false,
 				hunter->exit_reason);
-		return err;
+		if (err != C_OK) {
+			return err;
+		}
+		goto END_SUCCESS;
 	}
 
 	// At the van? With no device, or heading back?
@@ -47,7 +49,10 @@ int hunter_turn(Building *building, Hunter *hunter, Ghost ghost, int fear_max)
 			hunter->exit_reason = EXIT_EVIDENCE;
 			err = room_exit(hunter->location, &hunter->rec, false,
 					hunter->exit_reason);
-			return err;
+			if (err != C_OK) {
+				return err;
+			}
+			goto END_SUCCESS;
 		}
 
 		// return device
@@ -58,16 +63,17 @@ int hunter_turn(Building *building, Hunter *hunter, Ghost ghost, int fear_max)
 
 		// (try to) take device
 		err = van_take(van, hunter);
-		if (err == C_ERR_BAD_ARG) {
+		if (err != C_OK) {
+			if (err == C_ERR_NOT_FOUND) {
+				goto END_SUCCESS;
+			}
 			return err;
 		}
 	}
 
 	// not holding a device
-	if (hunter->device == DEV_NONE) {
-		record_end_turn(&hunter->rec);
-		return err;
-	}
+	if (hunter->device == DEV_NONE)
+		goto END_SUCCESS;
 
 	// search
 	room_search(hunter->location, &hunter->rec, hunter->device,
@@ -95,8 +101,7 @@ int hunter_turn(Building *building, Hunter *hunter, Ghost ghost, int fear_max)
 			   hunter->heading_back);
 	}
 
-	// At the van? With no device, or heading back?
-
+END_SUCCESS:
 	hunter->remaining_turns--;
 	record_end_turn(&hunter->rec);
 	return err;
