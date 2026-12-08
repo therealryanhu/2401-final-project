@@ -4,8 +4,10 @@
 
 #include "defs.h"
 
-/* A starting point: change this file however you like. */
-
+/*
+This function is a helper function, used to calculate the hunters that are
+done their remaining turns already.
+*/
 static int hunters_active_helper(const Building *building)
 {
 	int count = 0;
@@ -72,7 +74,10 @@ int main(int argc, char *argv[])
 		return 1;
 	}
 
-	// main loop
+	/*
+	This is the main loop of the program, where the loop runs until either the ghost leaves the building
+	or the hunters run out of remaining turns.
+	*/
 	while (ghost.location != NULL || hunters_active_helper(&building) > 0) {
 		if (ghost.location == NULL) {
 			fprintf(stderr, "ghost location is null\n");
@@ -103,7 +108,7 @@ int main(int argc, char *argv[])
 		recorder_close(&building.hunters[i]->rec);
 	}
 
-	// TODO: print the results.
+	//Print the results
 	building_print(&building);
 
 	// each hunters' exit reason
