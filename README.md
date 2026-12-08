@@ -24,13 +24,12 @@ Clean: `make clean`
 
 ## Design
 
-TODO: Anything a reader wouldn't guess from the specification: what each of your files holds, and any
-choices that change how the drill plays out. If you hard-coded the building, say so here.
+The ghost.c file contains all the functions for the ghost's movement and behavior, and the hunter.c file contains all the functions for the hunter's movement and behavior. The room.c file contains all the functions that help out the ghost.c and hunter.c functions, mostly based around room-centered actions such as room_haunt() or room_search(). tester.c and test_bldg.c are just testers, tools.c contains more of the tools provided, defs.h contains all the definitions of the functions and constants. main.c contains the core loop of the simulation while trail.c contains more functions focusing on the trail tracking of the hunters. common.h contains the cases that can happen like C_OK, building.c contains all the building functions to load rooms, connect rooms, etc. Finally, the makefile is just the makefile to compile and run the program easier while the README.md provides the information and Q/A. Depending on if you run the program normally, the ratio of the hunters finding the correct type of ghost to not finding the correct type of ghost was pretty even based on tests, however if you put a certain fear value in the command line while running, the chances increase a lot to find the correct entity.
 
 ## Questions
 
 1. About how long did the project take you (in hours)?
-   Together, it took us around 20 hours each to finish this project.
+   Together, it took us around 15-20 hours each to finish this project.
 
 2. What did you find most difficult, frustrating, or confusing?
    I found the room searching to be the most confusing to write. - Justin
