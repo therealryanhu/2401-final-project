@@ -1,3 +1,5 @@
+/* .bldg and .crew file loading, Building and Hunter initialisation*/
+
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdio.h>

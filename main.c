@@ -1,3 +1,5 @@
+/* Main simulation loop */
+
 #include "common.h"
 #include "tools.h"
 #include <stdbool.h>

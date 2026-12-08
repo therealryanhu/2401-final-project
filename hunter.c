@@ -1,3 +1,5 @@
+/* all hunter functionality excluding trail linked list stack*/
+
 #include "common.h"
 #include "defs.h"
 #include "tools.h"
