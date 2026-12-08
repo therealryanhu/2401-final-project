@@ -55,8 +55,10 @@ question, then answer it in a few sentences: what you chose, and why.
    of switching around pointers. I chose to answer this question because it seemed like a question I believed I could answer well.
 
 2. How large is the turn budget (e.g., 200 turns)? Most runs should end some other way before it runs out.
+   The turn budget is 200 turns. I made the turn budget pretty high because I (Justin) wanted to have variation in succesful runs and failed runs for the program. I tested different turn budgets until I found a perfect one. I chose to answer this question because it was important to the outcome of the program.
 
-3. 
+3. Which device does a hunter take, and what does it do when the one it wants isn’t free?
+   The hunter takes the first available device of a random type of device. When it picks a device type that does not have an available item, it picks a random device type again and sees if there are any available. A possible analogy is that all the devices are sorted in boxes; the hunter picks a random box, opens it and takes a device if possible. Otherwise, it picks a different random box.
 
 ## Bonus Tasks
 
