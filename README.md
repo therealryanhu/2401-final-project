@@ -29,7 +29,7 @@ The ghost.c file contains all the functions for the ghost's movement and behavio
 ## Questions
 
 1. About how long did the project take you (in hours)?
-   Together, it took us around 20 hours each to finish this project.
+   Together, it took us around 15-20 hours each to finish this project.
 
 2. What did you find most difficult, frustrating, or confusing?
    I found the room searching to be the most confusing to write. - Justin
