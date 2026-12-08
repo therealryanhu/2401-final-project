@@ -29,14 +29,19 @@ int hunter_turn(Building *building, Hunter *hunter, Ghost ghost, int fear_max)
 		if (err != C_OK) {
 			return err;
 		}
-		goto END_SUCCESS;
+		hunter->remaining_turns = 0;
+		return C_OK;
 	}
 
 	// At the van? With no device, or heading back?
 	if (hunter->location == building->entry &&
 	    (hunter->device == DEV_NONE || hunter->heading_back)) {
 		trail_clear(hunter->trail);
+		err = trail_add(hunter->trail, building->entry);
+		if (err != C_OK)
+			return err;
 
+		// report
 		err = van_report(van, hunter);
 		if (err != C_OK) {
 			return err;
@@ -49,16 +54,20 @@ int hunter_turn(Building *building, Hunter *hunter, Ghost ghost, int fear_max)
 			hunter->exit_reason = EXIT_EVIDENCE;
 			err = room_exit(hunter->location, &hunter->rec, false,
 					hunter->exit_reason);
+
 			if (err != C_OK) {
 				return err;
 			}
-			goto END_SUCCESS;
+			hunter->remaining_turns = 0;
+			return C_OK;
 		}
 
 		// return device
-		err = van_return(van, hunter);
-		if (err != C_OK) {
-			return err;
+		if (hunter->device != DEV_NONE) {
+			err = van_return(van, hunter);
+			if (err != C_OK) {
+				return err;
+			}
 		}
 
 		// (try to) take device
@@ -69,6 +78,8 @@ int hunter_turn(Building *building, Hunter *hunter, Ghost ghost, int fear_max)
 			}
 			return err;
 		}
+
+		hunter->heading_back = false;
 	}
 
 	// not holding a device
@@ -76,13 +87,24 @@ int hunter_turn(Building *building, Hunter *hunter, Ghost ghost, int fear_max)
 		goto END_SUCCESS;
 
 	// search
-	room_search(hunter->location, &hunter->rec, hunter->device,
-		    &hunter->evidence);
+	EvidenceByte found_bit = EV_NONE;
+
+	err = room_search(hunter->location, &hunter->rec, hunter->device,
+			  &found_bit);
+
+	if (err != C_OK)
+		return err;
+
+	if (found_bit != EV_NONE) {
+		hunter->evidence |= found_bit;
+		hunter->heading_back = true;
+	}
 
 	// get next room
 	Room *next_room;
 	if (hunter->heading_back) {
 		next_room = trail_pop(hunter->trail);
+
 		if (next_room == NULL) {
 			trail_clear(hunter->trail);
 		}
@@ -94,11 +116,23 @@ int hunter_turn(Building *building, Hunter *hunter, Ghost ghost, int fear_max)
 
 	// move to next room
 	if (next_room != NULL) {
-		room_leave(hunter->location, &hunter->rec, false);
+		if (!hunter->heading_back &&
+		    hunter->location != building->entry) {
+			err = trail_add(hunter->trail, hunter->location);
+			if (err != C_OK)
+				return err;
+		}
+
+		err = room_leave(hunter->location, &hunter->rec, false);
+		if (err != C_OK)
+			return err;
+
 		hunter->location = next_room;
-		trail_add(hunter->trail, next_room);
-		room_enter(hunter->location, &hunter->rec, false,
-			   hunter->heading_back);
+
+		err = room_enter(hunter->location, &hunter->rec, false,
+				 hunter->heading_back);
+		if (err != C_OK)
+			return err;
 	}
 
 END_SUCCESS:
@@ -128,6 +162,9 @@ int van_return(Van *van, Hunter *hunter)
 	if (van == NULL || hunter == NULL)
 		return C_ERR_BAD_ARG;
 
+	if (hunter->device == DEV_NONE)
+		return C_ERR_BAD_ARG;
+
 	if (hunter->device < DEV_NONE || hunter->device > NUM_DEVICES - 1)
 		return C_ERR_OUT_OF_RANGE;
 
@@ -143,6 +180,9 @@ int van_return(Van *van, Hunter *hunter)
 int van_take(Van *van, Hunter *hunter)
 {
 	if (van == NULL || hunter == NULL)
+		return C_ERR_BAD_ARG;
+
+	if (hunter->device != DEV_NONE)
 		return C_ERR_BAD_ARG;
 
 	for (int i = 0; i < NUM_DEVICES; i++) {

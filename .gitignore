@@ -1,3 +1,6 @@
 *.o
 hunt
 *.txt
+rec*
+tester
+test_bldg

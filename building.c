@@ -253,6 +253,7 @@ int hunters_load(Building *building, const char *path)
 		err = recorder_open(&new_hunter->rec, ENTITY_HUNTER,
 				    new_hunter->id);
 		if (err != C_OK) {
+			trail_cleanup(new_hunter->trail);
 			free(new_hunter);
 			break;
 		}

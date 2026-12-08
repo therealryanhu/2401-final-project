@@ -75,7 +75,7 @@ int room_search(Room *room, struct Recorder *rec, enum Device device,
 		return C_ERR_BAD_ARG;
 	}
 
-	*found_bit = 0;
+	*found_bit = EV_NONE;
 
 	EvidenceByte bit = evidence_from_index(device);
 	if (bit == EV_NONE) {
@@ -84,7 +84,7 @@ int room_search(Room *room, struct Recorder *rec, enum Device device,
 
 	record_event(rec, REC_READ, room->index, device);
 
-	if (room->evidence & bit) {
+	if ((room->evidence & bit) != 0) {
 		*found_bit = bit;
 		record_event(rec, REC_FOUND, room->index, bit);
 	}

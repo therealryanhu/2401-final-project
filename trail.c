@@ -3,7 +3,7 @@
 
 int trail_init(Trail **t, Building *building)
 {
-	if (t == NULL)
+	if (t == NULL || building == NULL)
 		return C_ERR_BAD_ARG;
 
 	*t = malloc(sizeof(Trail));
