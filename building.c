@@ -1,4 +1,4 @@
-/* .bldg and .crew file loading, Building and Hunter initialisation*/
+/* .bldg and .crew file loading, Building and Hunter initialisation */
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -14,7 +14,7 @@ int building_load(Building *building, const char *path)
 {
 	FILE *fp;
 	struct Header header;
-	int err;
+	int err = C_OK;
 
 	if (building == NULL || path == NULL)
 		return C_ERR_BAD_ARG;
@@ -26,30 +26,29 @@ int building_load(Building *building, const char *path)
 
 	// header
 	err = load_header(fp, building, &header);
-	if (err != C_OK) {
-		fclose(fp);
-		return err;
-	}
+	if (err != C_OK)
+		goto FAIL;
 
 	// load rooms
 	err = load_rooms(fp, building);
-	if (err != C_OK) {
-		fclose(fp);
-		return err;
-	}
+	if (err != C_OK)
+		goto FAIL;
 
 	building->entry = &building->rooms[header.entry_room];
 	building->entry->van = &building->van;
 
 	// connect rooms
 	err = connect_rooms(building);
-	if (err != C_OK) {
-		fclose(fp);
-		return err;
-	}
+	if (err != C_OK)
+		goto FAIL;
 
 	fclose(fp);
 	return C_OK;
+
+FAIL:
+	fclose(fp);
+	building_cleanup(building);
+	return err;
 }
 
 int connect_rooms(Building *building)
@@ -108,7 +107,7 @@ int load_header(FILE *fp, Building *building, struct Header *header)
 	if (header->room_count <= 0 || header->room_count > BLDG_MAX_ROOMS)
 		return C_ERR_BAD_INPUT;
 
-	if (header->entry_room > BLDG_MAX_ROOMS)
+	if (header->entry_room >= header->room_count)
 		return C_ERR_BAD_INPUT;
 
 	for (int i = 0; i < 3; i++)
